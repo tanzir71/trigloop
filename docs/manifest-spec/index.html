@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Integration manifest spec | Trigloop</title><meta name="description" content="How a JSON manifest defines authentication, triggers, actions and fields."><link rel="icon" href="/trigloop/art/mark.svg" type="image/svg+xml"><link rel="canonical" href="https://tanzir71.github.io/trigloop/docs/manifest-spec/"><meta name="theme-color" content="#09090B"><meta property="og:title" content="Integration manifest spec | Trigloop"><meta property="og:description" content="How a JSON manifest defines authentication, triggers, actions and fields."><meta property="og:type" content="website"><meta property="og:url" content="https://tanzir71.github.io/trigloop/docs/manifest-spec/"><meta property="og:image" content="https://tanzir71.github.io/trigloop/og/home.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/trigloop/_astro/_path_.CBwSvzz-.css"></head> <body><link rel="preload" as="image" href="/trigloop/art/mark.svg"/><link rel="preload" as="image" href="/trigloop/art/arrow-ink.svg"/><header class="ink mast"><nav class="wrap" aria-label="Main"><a href="/trigloop/" aria-label="Trigloop home"><span class="tl-logo"><img src="/trigloop/art/mark.svg" width="32" height="32" alt=""/>Trigloop</span></a><div class="links"><a href="/trigloop/">Product</a><a href="/trigloop/integrations/">Integrations</a><a href="/trigloop/docs/">Docs</a><a href="/trigloop/docs/self-hosting/">Self-hosting</a><a href="/trigloop/">Pricing</a><a href="/trigloop/blog/">Blog</a></div><div class="actions"><a class="star" href="https://github.com/tanzir71/trigloop">Star on GitHub</a><a class="tl-btn inverse lg" href="/trigloop/docs/">Get started <img src="/trigloop/art/arrow-ink.svg" width="16" height="16" alt=""/></a><details class="mobile-menu"><summary aria-label="Navigation menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div><a href="/trigloop/">Product</a><a href="/trigloop/integrations/">Integrations</a><a href="/trigloop/docs/">Docs</a><a href="/trigloop/docs/self-hosting/">Self-hosting</a><a href="/trigloop/">Pricing</a><a href="/trigloop/blog/">Blog</a><a href="https://github.com/tanzir71/trigloop">Star on GitHub</a></div></details></div></nav></header><main><div class="docs wrap"> <aside><strong>Get started</strong><a href="/trigloop/docs/">Quickstart</a><a href="/trigloop/docs/self-hosting/">Self-host with Docker</a><strong>Integrations</strong><a href="/trigloop/integrations/">Directory</a><a href="/trigloop/docs/manifest-spec/">Manifest spec</a><a href="/trigloop/schema/manifest-v1.json">JSON Schema</a><strong>Agents</strong><a href="/trigloop/agents/">MCP tools</a><a href="/trigloop/llms.txt">llms.txt</a></aside> <article class="prose" id="tools"><a href="/trigloop/docs/">Documentation</a> <h1>Integration manifest spec</h1> <p><a href="/trigloop/schema/manifest-v1.json">Schema v1</a> · <a href="https://github.com/tanzir71/trigloop/edit/main/docs/handover/03-integration-manifest.md">Edit on GitHub</a></p> <div><p>The manifest is the heart of the system. The UI, the engine and the validator all read it. You may <strong>extend</strong> this contract with new optional properties or new <code>type</code> and <code>kind</code> variants. You may <strong>not</strong> rename or remove anything. Implement it as Zod in <code>packages/schema/src/manifest.ts</code>. The TypeScript below is the normative shape.</p>
+<h2>Top level</h2>
+<pre><code class="language-ts">type IntegrationManifest = {
+  $schema?: string;                 // e.g. &quot;https://tanzir71.github.io/trigloop/schema/manifest-v1.json&quot;
+  manifestVersion: 1;
+  id: string;                       // /^[a-z][a-z0-9]*(\.[a-z0-9-]+)*$/, e.g. &quot;github&quot;, &quot;core.http&quot;
+  name: string;                     // &quot;GitHub&quot;
+  description: string;
+  version: string;                  // semver of this manifest
+  category: &quot;core&quot; | &quot;developer&quot; | &quot;communication&quot; | &quot;crm&quot; | &quot;productivity&quot; | &quot;data&quot; | &quot;other&quot;;
+  icon?: string;                    // relative file (icon.svg) or a lucide icon name prefixed &quot;lucide:&quot;
+  brandColor?: string;              // hex, used only as an accent token
+  baseUrl?: string;                 // default base for declarative HTTP ops; may contain {{connection.*}}
+  auth: AuthSpec;
+  triggers: TriggerSpec[];          // may be empty
+  actions: ActionSpec[];            // may be empty
+  docsUrl?: string;
+  definitions?: { fields?: Record&lt;string, FieldSpec&gt; };   // reusable fields, referenced with { &quot;$ref&quot;: &quot;#/definitions/fields/&lt;name&gt;&quot; }
+  rateLimit?: { requestsPerMinute?: number; concurrency?: number };  // per connection; the engine queues to respect it
+  provenance?: { source: &quot;handwritten&quot; | &quot;openapi&quot; | &quot;activepieces&quot; | &quot;llm&quot;; license?: string; url?: string; generatedAt?: string };
+                                    // required when the manifest was generated from a third-party source; copied to THIRD_PARTY_NOTICES
+};
+</code></pre>
+<h2>Auth</h2>
+<pre><code class="language-ts">type AuthSpec =
+  | { type: &quot;none&quot; }
+  | { type: &quot;apiKey&quot;; fields: FieldSpec[]; apply: AuthApply; test?: HttpOperation; label?: string }
+  | { type: &quot;bearer&quot;; fields: FieldSpec[]; apply: AuthApply; test?: HttpOperation; label?: string }
+  | { type: &quot;basic&quot;;  fields: FieldSpec[]; apply: AuthApply; test?: HttpOperation; label?: string }
+  | { type: &quot;oauth2&quot;; oauth2: OAuth2Spec; fields?: FieldSpec[]; test?: HttpOperation; label?: string }
+  | { type: &quot;session&quot;; fields: FieldSpec[]; session: SessionSpec; apply: AuthApply; test?: HttpOperation; label?: string };
+
+// Session auth: exchange the user&#39;s fields for a short-lived token, cache it on the connection, re-run on 401 or expiry.
+type SessionSpec = {
+  operation: HttpOperation;          // e.g. POST /login with {{connection.username}} / {{connection.password}}
+  tokenPath: string;                 // path into the response body, e.g. &quot;token&quot;; exposed as {{connection.session.token}}
+  expiresInPath?: string;            // seconds; default: re-run only on 401
+};
+
+// Credential/operation success beyond status codes (e.g. Slack returns 200 with { ok: false }).
+type ResponseExpect = { path: string; op: ConditionOp; value?: unknown; message?: string };
+
+// How credentials are injected into every outgoing request for this integration.
+type AuthApply = {
+  headers?: Record&lt;string, string&gt;;   // values are templates, e.g. { &quot;Authorization&quot;: &quot;Bearer {{connection.token}}&quot; }
+  query?: Record&lt;string, string&gt;;
+  basic?: { username: string; password: string };  // templates
+};
+
+type OAuth2Spec = {
+  authorizeUrl: string;
+  tokenUrl: string;
+  scopes: string[];
+  scopeSeparator?: string;            // default &quot; &quot;
+  pkce?: boolean;                     // default true
+  clientIdEnv: string;                // env var name, e.g. &quot;GITHUB_CLIENT_ID&quot; (never stored in manifest)
+  clientSecretEnv: string;
+  extraAuthorizeParams?: Record&lt;string, string&gt;;
+  tokenPlacement?: &quot;header&quot; | &quot;query&quot;; // default header: &quot;Authorization: Bearer &lt;access_token&gt;&quot;
+  refresh?: boolean;                  // default true if refresh_token returned
+  tokenRequestAuth?: &quot;body&quot; | &quot;basic&quot;; // how client id/secret are sent to tokenUrl; default &quot;body&quot;
+  refreshUrl?: string;               // default tokenUrl
+  tokenParams?: Record&lt;string, string&gt;;   // extra params on the token request (e.g. audience)
+  accountInfo?: { operation: HttpOperation; labelPath: string };  // fills the connection&#39;s display name after connect
+};
+// Implement the client with oauth4webapi (MIT); never hand-roll PKCE or state.
+</code></pre>
+<p>Connection secrets are exposed to templates as <code>connection.&lt;fieldKey&gt;</code>. For OAuth2 they are <code>connection.access_token</code>, <code>connection.refresh_token</code> and <code>connection.expires_at</code>. A <code>test</code> operation runs when the user clicks &quot;Test connection&quot;. It passes on a <code>successStatus</code> response <strong>and</strong> when every <code>expect</code> rule on that operation holds (see <code>HttpOperation.expect</code>).</p>
+<h2>FieldSpec (drives every form)</h2>
+<pre><code class="language-ts">type FieldSpec = {
+  key: string;                       // /^[a-zA-Z_][a-zA-Z0-9_]*$/, unique within its list
+  label: string;
+  type: FieldType;
+  required?: boolean;                // default false
+  helpText?: string;                 // markdown-lite: **bold**, `code`, [link](url)
+  placeholder?: string;
+  default?: unknown;                 // must satisfy the type
+  secret?: boolean;                  // masked input; never echoed back by the API (auth fields)
+  mappable?: boolean;                // default true for action/trigger inputs, false for auth fields
+                                     // true =&gt; value may contain {{ tokens }} and shows the TokenPicker
+  options?: Option[];                // static options for select / multiselect
+  dynamicOptions?: DynamicOptions;   // options fetched via an operation at config time
+  dependsOn?: string[];              // refetch dynamicOptions / revalidate when these keys change
+  visibleWhen?: Condition;           // hide field (and drop its value) unless condition holds
+  validation?: {
+    min?: number; max?: number;      // number range, or string/array length
+    pattern?: string;                // regex for string
+    patternMessage?: string;
+  };
+  fields?: FieldSpec[];              // for type &quot;group&quot; and &quot;list&quot; (item shape)
+  language?: &quot;json&quot; | &quot;text&quot; | &quot;html&quot; | &quot;markdown&quot;; // for type &quot;code&quot;
+  resource?: ResourceSpec;           // for type &quot;resource&quot;
+  accept?: string[];                 // for type &quot;file&quot;: MIME types, e.g. [&quot;image/*&quot;, &quot;application/pdf&quot;]
+  maxBytes?: number;                 // for type &quot;file&quot;; default 10 MB
+};
+// Anywhere a FieldSpec is allowed, { &quot;$ref&quot;: &quot;#/definitions/fields/&lt;name&gt;&quot;, ...overrides } may be used instead.
+// The registry inlines refs at load time, so the UI, engine and MCP never see a $ref.
+
+type FieldType =
+  | &quot;string&quot; | &quot;text&quot; | &quot;number&quot; | &quot;boolean&quot;
+  | &quot;select&quot; | &quot;multiselect&quot;
+  | &quot;datetime&quot; | &quot;cron&quot;
+  | &quot;json&quot; | &quot;code&quot;
+  | &quot;keyValue&quot;                       // ordered list of {key, value} pairs, values mappable
+  | &quot;group&quot;                          // nested object: fields[]
+  | &quot;list&quot;                           // array of objects: fields[] is the item shape
+  | &quot;condition&quot;                      // rule builder: Condition (used by core.filter)
+  | &quot;resource&quot;                       // pick from a list, paste a URL, or type an ID (n8n-style resource locator)
+  | &quot;file&quot;                           // file reference: upload in the UI, or a {{ token }} to an earlier step&#39;s file output
+  | &quot;dynamic&quot;;                       // sub-form whose FieldSpec[] is fetched at config time (see dynamicFields)
+
+type ResourceSpec = {
+  modes: (&quot;list&quot; | &quot;url&quot; | &quot;id&quot;)[];  // order = tab order in the UI
+  list?: DynamicOptions;             // for &quot;list&quot;
+  urlPattern?: string;               // regex with one named group &quot;id&quot;, for &quot;url&quot;
+  idPattern?: string;                // for &quot;id&quot;
+};
+// A resource value is stored as { mode, value, id } and the engine passes `id` to templates as the field&#39;s value.
+
+type Option = { value: string; label: string; description?: string };
+
+type DynamicOptions = {
+  operation: string;                 // key of an action in this manifest (usually `hidden: true`), run with current values
+  itemsPath?: string;                // dot/bracket path into that action&#39;s OUTPUT, e.g. &quot;items&quot;; omit if the output is the array
+  valuePath: string;                 // within each item, e.g. &quot;id&quot;
+  labelPath: string;                 // within each item, e.g. &quot;full_name&quot;
+  searchable?: boolean;
+  // Search and paging contract: the operation is called with extra template vars
+  //   {{options.search}}  (the user&#39;s text when searchable)
+  //   {{options.cursor}}  (from nextCursorPath of the previous page, &quot;&quot; on the first page)
+  nextCursorPath?: string;           // path into the operation OUTPUT; absent or empty = last page
+  descriptionPath?: string;          // optional secondary text per option
+};
+
+type DynamicFields = {
+  operation: string;                 // hidden action that returns field definitions (e.g. spreadsheet columns, MCP tool input schema)
+  itemsPath?: string;
+  format: &quot;fieldSpec&quot; | &quot;jsonSchema&quot;;   // jsonSchema is converted with jsonSchemaToFieldSpec()
+  dependsOn: string[];
+};
+
+type Condition =
+  | { all: Condition[] }
+  | { any: Condition[] }
+  | { field: string; op: ConditionOp; value?: unknown };
+// In visibleWhen, `field` is a sibling field key. In core.filter, `field` is a template (e.g. &quot;{{trigger.body.email}}&quot;).
+type ConditionOp =
+  | &quot;eq&quot; | &quot;neq&quot; | &quot;contains&quot; | &quot;notContains&quot; | &quot;startsWith&quot; | &quot;endsWith&quot;
+  | &quot;gt&quot; | &quot;gte&quot; | &quot;lt&quot; | &quot;lte&quot; | &quot;exists&quot; | &quot;notExists&quot; | &quot;isTrue&quot; | &quot;isFalse&quot; | &quot;matches&quot;;
+</code></pre>
+<h2>Triggers and actions</h2>
+<pre><code class="language-ts">type OperationBase = {
+  key: string;                       // unique within manifest, /^[a-z][a-zA-Z0-9_]*$/
+  name: string;                      // &quot;New issue&quot;
+  description: string;
+  hidden?: boolean;                  // not shown in pickers (used for dynamicOptions helpers)
+  inputs: FieldSpec[];
+  sample?: unknown;                  // example output, used for token picker before a real test
+  outputSchema?: JsonSchemaLite;     // optional, improves token picker labels
+  dynamicFields?: DynamicFields;     // used with an input of type &quot;dynamic&quot;
+  agent?: {                          // REQUIRED by the validator for every non-hidden action (see rule 10)
+    classification: &quot;read&quot; | &quot;write&quot; | &quot;destructive&quot;;
+    idempotent?: boolean;            // safe to retry/replay without duplicate side effects
+    description?: string;            // extra guidance for models; defaults to `description`
+    exposeAsTool?: boolean;          // default true: expose as an MCP tool per connection
+  };
+};
+
+type TriggerSpec = OperationBase &amp; (
+  | { kind: &quot;webhook&quot;;  verify?: WebhookVerify; dedupeKey?: string; respond?: { status: number; body?: unknown };
+      subscribe?: WebhookSubscribe;                         // absent = user pastes the URL into the other app by hand
+      challenge?: { queryParam: string; respondWith: &quot;echo&quot; } }   // e.g. hub.challenge handshakes
+  | { kind: &quot;schedule&quot; }                                    // inputs must include a &quot;cron&quot; field
+  | { kind: &quot;polling&quot;; operation: HttpOperation; intervalSeconds: number;  // min 60
+      itemsPath?: string; dedupeKey: string;                // path into the operation&#39;s OUTPUT (after output.path, default &quot;body&quot;); omit if the output is the array
+      order?: &quot;newestFirst&quot; | &quot;oldestFirst&quot;;
+      dedupe?: { strategy: &quot;seenKeys&quot; | &quot;timestamp&quot; | &quot;lastId&quot;; path?: string };  // default seenKeys (uses dedupeKey);
+                                                            // timestamp/lastId keep only items whose `path` value is greater than the cursor
+      cursor?: { path: string; aggregate: &quot;max&quot; | &quot;last&quot; }; // value taken from the items after each poll, stored in trigger_state,
+                                                            // available to the operation as {{cursor.value}} (&quot;&quot; before the first value)
+      firstRun?: &quot;emitNone&quot; | &quot;emitLatest&quot; | &quot;emitAll&quot; }    // default emitNone (prime only); emitLatest = one sample run
+);
+
+type ActionSpec = OperationBase &amp; (
+  | { kind: &quot;http&quot;; operation: HttpOperation }
+  | { kind: &quot;builtin&quot;; builtin: &quot;http.request&quot; | &quot;filter&quot; | &quot;formatter&quot; | &quot;delay&quot; | &quot;webhook.respond&quot; }
+);
+
+type WebhookVerify = { type: &quot;hmacSha256&quot;; header: string; secretField: string; prefix?: string };
+
+// When the signing secret comes from `subscribe.generateSecret`, set `verify.secretField` to &quot;$subscription&quot;.
+
+// Reserved template roots (in addition to inputs, connection, trigger, steps):
+//   options.search / options.cursor   dynamicOptions and resource lists
+//   cursor.value                      polling cursor
+//   webhook.url / webhook.secret / webhook.externalId   webhook subscribe operations
+//   connection.session.token          session auth
+
+// Remote webhook lifecycle, run by the engine on enable / disable / periodic check.
+// Extra template vars: {{webhook.url}} (this workflow&#39;s ingress URL), {{webhook.secret}} (generated when generateSecret),
+// {{webhook.externalId}} (stored from idPath after create).
+type WebhookSubscribe = {
+  create: HttpOperation;
+  delete: HttpOperation;
+  check?: HttpOperation;             // run daily; on 404 re-create
+  renew?: { operation: HttpOperation; everyHours: number };  // APIs with expiring subscriptions
+  idPath: string;                    // path into create&#39;s output, e.g. &quot;id&quot;
+  generateSecret?: boolean;          // create a signing secret and use it in `verify`
+};
+</code></pre>
+<h2>Declarative HTTP operation</h2>
+<p>All string values are templates. The resolver scope is <code>{ inputs, connection, trigger, steps, env: {} }</code>. <code>env</code> is empty on purpose: manifests can&#39;t read server env except through <code>oauth2.*Env</code>.</p>
+<pre><code class="language-ts">type HttpOperation = {
+  method: &quot;GET&quot; | &quot;POST&quot; | &quot;PUT&quot; | &quot;PATCH&quot; | &quot;DELETE&quot;;
+  url: string;                       // absolute, or relative to manifest.baseUrl
+  headers?: Record&lt;string, string&gt;;
+  query?: Record&lt;string, string&gt;;    // keys whose resolved value is &quot;&quot; or undefined are omitted
+  body?:
+    | { type: &quot;json&quot;; value: unknown }        // deep-templated: any string leaf is resolved
+    | { type: &quot;form&quot;; value: Record&lt;string, string&gt; }
+    | { type: &quot;raw&quot;; value: string; contentType: string }
+    | { type: &quot;fromInput&quot;; key: string };     // send inputs[key] (a json field) as JSON
+  output?: {
+    path?: string;                   // pick a sub-path of { status, headers, body }; default &quot;body&quot;
+    map?: Record&lt;string, string&gt;;    // optional reshape: newKey -&gt; template over `response`
+  };
+  successStatus?: number[];          // default: any 2xx
+  expect?: ResponseExpect[];         // extra success rules on the response body; failure message shown to the user
+  timeoutMs?: number;                // default 30000, max 120000
+  paginate?: Paginate;               // fetch all pages (polling triggers, list actions, dynamicOptions)
+  idempotencyKeyHeader?: string;     // e.g. &quot;Idempotency-Key&quot;: the engine sends a stable key per step_run attempt chain
+  retry?: { on?: number[]; respectRetryAfter?: boolean; maxAttempts?: number };  // overrides engine defaults
+};
+
+type Paginate =
+  | { type: &quot;cursor&quot;; cursorPath: string; param: string; in?: &quot;query&quot; | &quot;body&quot; }   // next cursor from the response body
+  | { type: &quot;offset&quot;; param: string; limitParam: string; limit: number }
+  | { type: &quot;page&quot;; param: string; start?: number; limitParam?: string; limit?: number }
+  | { type: &quot;linkHeader&quot; };                                                        // RFC 8288 rel=&quot;next&quot;
+// Shared: maxPages (default 10, max 100), itemsPath (where the items are in each page; results are concatenated).
+// The step output is the concatenated array, after output.map per item when itemsPath is set.
+
+// HTTP bodies also accept { type: &quot;multipart&quot;; parts: Record&lt;string, string | { file: string }&gt; } where `file` is a template
+// resolving to a file reference produced by a &quot;file&quot; input or an earlier step (files are stored under DATA_DIR/files, 7-day TTL).
+</code></pre>
+<p>Resolution rules:</p>
+<ul>
+<li>In a <code>json</code> body, an object property whose value is a <strong>whole-token</strong> template that resolves to <code>undefined</code> or <code>&quot;&quot;</code> is <strong>omitted</strong>. The same goes for <code>query</code> keys. This lets optional inputs stay optional.</li>
+<li><code>output.map</code> templates are resolved with the scope <code>{ response: { status, headers, body } }</code>.</li>
+<li>Webhook <code>dedupeKey</code> is a path into the webhook payload (<code>{ body, headers, query, method, receivedAt }</code>), e.g. <code>&quot;body.id&quot;</code>. Polling <code>dedupeKey</code> is a path inside each item.</li>
+<li><code>validation.pattern</code>, <code>min</code> and <code>max</code> are skipped at config time when a mappable field&#39;s value contains a <code>{{ token }}</code>. They are checked again at run time against the resolved value.</li>
+</ul>
+<p>A step&#39;s output is the selected and mapped value. The raw <code>{status, headers, body}</code> is also stored in the step-run record for debugging, with auth headers redacted.</p>
+<h2>Rules the validator must enforce (in addition to shape)</h2>
+<ol>
+<li><code>id</code> is unique across the registry. Every <code>key</code> is unique within its manifest and within each <code>inputs</code> list.</li>
+<li>Every <code>dynamicOptions.operation</code> points to an existing action in the same manifest.</li>
+<li>Every <code>visibleWhen.field</code> and <code>dependsOn</code> entry names a sibling field.</li>
+<li>A <code>schedule</code> trigger has an input of type <code>cron</code>.</li>
+<li><code>select</code> and <code>multiselect</code> fields have <code>options</code> or <code>dynamicOptions</code>, never both and never neither.</li>
+<li><code>group</code> and <code>list</code> fields have non-empty <code>fields</code>. Other field types must not have <code>fields</code>.</li>
+<li><code>secret: true</code> is allowed only in <code>auth.fields</code>.</li>
+<li>Every template in a manifest parses (the templating package exposes <code>parseTemplate</code>).</li>
+<li>A field&#39;s <code>default</code> satisfies its own type.</li>
+<li>Every action that is not <code>hidden</code> has <code>agent.classification</code>. HTTP methods <code>DELETE</code> must be <code>destructive</code>; <code>GET</code> defaults to <code>read</code> when omitted on hidden helpers.</li>
+<li><code>$ref</code>s resolve, are not circular, and point into <code>definitions.fields</code>.</li>
+<li>A <code>resource</code> field has <code>resource.modes</code> and the config each mode needs. A <code>dynamic</code> field has a sibling-operation <code>dynamicFields</code>.</li>
+<li><code>paginate.maxPages</code> ≤ 100. <code>webhook.subscribe</code> operations may only use templates from <code>inputs</code>, <code>connection</code> and <code>webhook</code>.</li>
+<li>A manifest with <code>provenance.source</code> other than <code>handwritten</code> has <code>provenance.license</code> and <code>url</code>.</li>
+</ol>
+<p><code>pnpm validate:integrations</code> runs all of the above and prints errors as <code>&lt;id&gt;: &lt;json-pointer&gt;: &lt;message&gt;</code>.</p>
+<h2>Workflow definition (stored as JSON on the <code>workflows</code> row)</h2>
+<pre><code class="language-ts">type WorkflowDefinition = {
+  version: 1;
+  trigger: StepRef &amp; { id: &quot;trigger&quot; };
+  steps: (StepRef &amp; { id: string })[];   // ids like &quot;s1&quot;, &quot;s2&quot;, stable across reorders
+};
+type StepRef = {
+  integrationId: string;
+  operationKey: string;
+  connectionId?: string;                 // required if integration auth.type !== &quot;none&quot;
+  inputs: Record&lt;string, unknown&gt;;       // values may contain {{ }} templates where field.mappable
+  name?: string;                         // user label
+};
+</code></pre>
+<p>Template scope at runtime: <code>trigger</code> is the trigger output, <code>steps.&lt;id&gt;.output</code> is an earlier step&#39;s output, <code>inputs</code> is the current step&#39;s resolved inputs (only inside HTTP operations), and <code>connection</code> holds decrypted secrets (only inside HTTP operations, never visible to users).</p>
+<h2>Templating syntax (package <code>@trigloop/templating</code>)</h2>
+<ul>
+<li><code>{{ path.to.value }}</code>. When the whole string is one token, the raw value keeps its type (object, number). Otherwise the value is stringified into the string.</li>
+<li>Paths support <code>a.b</code>, <code>a[0]</code>, <code>a[&quot;key with space&quot;]</code>.</li>
+<li>Pipe helpers: <code>{{ trigger.body.name | upper }}</code>. The MVP helpers are <code>upper</code>, <code>lower</code>, <code>trim</code>, <code>json</code>, <code>default:&quot;x&quot;</code>, <code>urlencode</code>, <code>date:&quot;YYYY-MM-DD&quot;</code> and <code>number</code>.</li>
+<li>A missing path resolves to <code>undefined</code>, which becomes <code>&quot;&quot;</code> inside strings. The step-run record gets a warning <code>Unresolved token: …</code>.</li>
+<li>No expressions, function calls or prototype access. Reject <code>__proto__</code>, <code>constructor</code> and <code>prototype</code> segments.</li>
+</ul>
+<h2>Schema bridges (package <code>@trigloop/schema</code>)</h2>
+<ul>
+<li><code>fieldSpecToJsonSchema(fields)</code> and <code>jsonSchemaToFieldSpec(schema)</code>: pure, round-trip tested. MCP tool input schemas, OpenAPI request bodies and <code>dynamicFields</code> with <code>format: &quot;jsonSchema&quot;</code> all go through them.</li>
+<li><code>operationToMcpTool(manifest, operation)</code>: name <code>&lt;integrationId&gt;__&lt;operationKey&gt;</code>, description from <code>agent.description ?? description</code>, input schema from the fields, annotations from <code>agent</code> (<code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>).</li>
+</ul>
+<h2>Why there are no expressions (permanent rule)</h2>
+<p>n8n&#39;s JavaScript expression sandbox produced CVE-2025-68613 (on CISA&#39;s Known Exploited Vulnerabilities list), CVE-2026-25049 (a bypass within a day) and CVE-2026-1470 (CVSS 9.9). Generic evaluators (JSONata, LiquidJS, json-logic-js) have had prototype-pollution advisories. Manifests may be written by LLMs, so the format must not be able to execute code. Never add an expression language; add a named helper or a declarative primitive instead. Record this as DECISIONS #1 in M0.</p>
+<p>See <code>examples/integrations/</code> for complete, valid manifests. M1 must validate all of them (after the <code>agent</code> blocks below are present).</p>
+</div></article> </div></main><link rel="preload" as="image" href="/trigloop/art/mark.svg"/><footer><div class="wrap"><div class="footer-links"><div><a href="/trigloop/" aria-label="Trigloop home"><span class="tl-logo"><img src="/trigloop/art/mark.svg" width="32" height="32" alt=""/>Trigloop</span></a><p>The open-source, self-hosted workflow automation platform. A Zapier alternative you own.</p></div><div><h3>Product</h3><a href="/trigloop/">Features</a><a href="/trigloop/integrations/">Integrations</a><a href="/trigloop/">Pricing</a><a href="https://github.com/tanzir71/trigloop/blob/main/PROGRESS.md">Changelog</a></div><div><h3>Resources</h3><a href="/trigloop/docs/">Documentation</a><a href="/trigloop/docs/manifest-spec/">Manifest spec</a><a href="/trigloop/docs/self-hosting/">Self-hosting guide</a><a href="/trigloop/blog/">Blog</a></div><div><h3>Compare</h3><a href="/trigloop/compare/zapier-alternative/">Zapier alternative</a><a href="/trigloop/compare/make-alternative/">Make alternative</a><a href="/trigloop/compare/n8n-alternative/">n8n alternative</a><a href="/trigloop/compare/ifttt-alternative/">IFTTT alternative</a><a href="/trigloop/compare/automatisch-alternative/">Automatisch alternative</a></div><div><h3>Company</h3><a href="https://github.com/tanzir71/trigloop">GitHub</a><a href="/trigloop/about/">About</a><a href="/trigloop/privacy/">Privacy</a><a href="/trigloop/terms/">Terms</a></div></div><div class="copyright"><span>© 2026 Trigloop. MIT. Hosted on GitHub Pages.</span><span>Designed &amp; built by <a href="https://tanziro.com">tanziro.com</a></span></div></div></footer> <script type="module">document.querySelectorAll("[data-copy]").forEach(e=>{const o=e.textContent;e.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.dataset.copy),e.textContent="Copied!"}catch{e.textContent="Select text to copy"}window.setTimeout(()=>e.textContent=o,2e3)})});const t=document.querySelector(".mobile-menu");document.addEventListener("click",e=>{t&&(!t.contains(e.target)||e.target.closest("a"))&&(t.open=!1)});document.addEventListener("keydown",e=>{t?.open&&e.key==="Escape"&&(t.open=!1,t.querySelector("summary")?.focus())});</script> </body></html>

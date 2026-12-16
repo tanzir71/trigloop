@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GitHub integration | Trigloop</title><meta name="description" content="Issues and repositories on GitHub. Not exercised by tests (needs a real account); proves bearer auth and dependent dynamic options render generically."><link rel="icon" href="/trigloop/art/mark.svg" type="image/svg+xml"><link rel="canonical" href="https://tanzir71.github.io/trigloop/integrations/github/"><meta name="theme-color" content="#09090B"><meta property="og:title" content="GitHub integration | Trigloop"><meta property="og:description" content="Issues and repositories on GitHub. Not exercised by tests (needs a real account); proves bearer auth and dependent dynamic options render generically."><meta property="og:type" content="website"><meta property="og:url" content="https://tanzir71.github.io/trigloop/integrations/github/"><meta property="og:image" content="https://tanzir71.github.io/trigloop/og/home.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/trigloop/_astro/_path_.CBwSvzz-.css"></head> <body><link rel="preload" as="image" href="/trigloop/art/mark.svg"/><link rel="preload" as="image" href="/trigloop/art/arrow-ink.svg"/><header class="ink mast"><nav class="wrap" aria-label="Main"><a href="/trigloop/" aria-label="Trigloop home"><span class="tl-logo"><img src="/trigloop/art/mark.svg" width="32" height="32" alt=""/>Trigloop</span></a><div class="links"><a href="/trigloop/">Product</a><a href="/trigloop/integrations/">Integrations</a><a href="/trigloop/docs/">Docs</a><a href="/trigloop/docs/self-hosting/">Self-hosting</a><a href="/trigloop/">Pricing</a><a href="/trigloop/blog/">Blog</a></div><div class="actions"><a class="star" href="https://github.com/tanzir71/trigloop">Star on GitHub</a><a class="tl-btn inverse lg" href="/trigloop/docs/">Get started <img src="/trigloop/art/arrow-ink.svg" width="16" height="16" alt=""/></a><details class="mobile-menu"><summary aria-label="Navigation menu"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></summary><div><a href="/trigloop/">Product</a><a href="/trigloop/integrations/">Integrations</a><a href="/trigloop/docs/">Docs</a><a href="/trigloop/docs/self-hosting/">Self-hosting</a><a href="/trigloop/">Pricing</a><a href="/trigloop/blog/">Blog</a><a href="https://github.com/tanzir71/trigloop">Star on GitHub</a></div></details></div></nav></header><main> <article class="prose wrap"><a href="/trigloop/integrations/">← All integrations</a> <h1>GitHub</h1><p>Issues and repositories on GitHub. Not exercised by tests (needs a real account); proves bearer auth and dependent dynamic options render generically.</p><p>Authentication · bearer</p> <section> <h2>New issue</h2><p>Fires when an issue is opened in a repository.</p><div class="tl-stack" style="gap:16px;flex-direction:column"><div class="tl-preview"><span>Repository<b> *</b></span><div></div><small>Pick a repository, paste its URL, or type `owner/name`.</small></div></div></section><section> <h2>Issue opened (instant)</h2><p>Fires instantly when an issue is opened. Trigloop registers the webhook on GitHub when you turn the workflow on and removes it when you turn it off.</p><div class="tl-stack" style="gap:16px;flex-direction:column"><div class="tl-preview"><span>Repository<b> *</b></span><div></div><small>Pick a repository, paste its URL, or type `owner/name`.</small></div></div></section><section> <h2>Create issue</h2><p>Opens a new issue.</p><div class="tl-stack" style="gap:16px;flex-direction:column"><div class="tl-preview"><span>Repository<b> *</b></span><div></div><small>Pick a repository, paste its URL, or type `owner/name`.</small></div><div class="tl-preview"><span>Assignee</span><div></div></div><div class="tl-preview"><span>Title<b> *</b></span><div></div></div><div class="tl-preview"><span>Body</span><div></div><small>Markdown supported.</small></div></div></section> <h2>Manifest</h2><pre><code>{
+  &quot;manifestVersion&quot;: 1,
+  &quot;id&quot;: &quot;github&quot;,
+  &quot;name&quot;: &quot;GitHub&quot;,
+  &quot;description&quot;: &quot;Issues and repositories on GitHub. Not exercised by tests (needs a real account); proves bearer auth and dependent dynamic options render generically.&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;category&quot;: &quot;developer&quot;,
+  &quot;icon&quot;: &quot;lucide:github&quot;,
+  &quot;brandColor&quot;: &quot;#24292F&quot;,
+  &quot;baseUrl&quot;: &quot;https://api.github.com&quot;,
+  &quot;docsUrl&quot;: &quot;https://docs.github.com/rest&quot;,
+  &quot;auth&quot;: {
+    &quot;type&quot;: &quot;bearer&quot;,
+    &quot;label&quot;: &quot;Personal access token&quot;,
+    &quot;fields&quot;: [
+      {
+        &quot;key&quot;: &quot;token&quot;,
+        &quot;label&quot;: &quot;Personal access token&quot;,
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;required&quot;: true,
+        &quot;secret&quot;: true,
+        &quot;mappable&quot;: false,
+        &quot;helpText&quot;: &quot;A fine-grained token with **Issues: read &amp; write**.&quot;
+      }
+    ],
+    &quot;apply&quot;: {
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer {{connection.token}}&quot;,
+        &quot;Accept&quot;: &quot;application/vnd.github+json&quot;,
+        &quot;X-GitHub-Api-Version&quot;: &quot;2022-11-28&quot;
+      }
+    },
+    &quot;test&quot;: {
+      &quot;method&quot;: &quot;GET&quot;,
+      &quot;url&quot;: &quot;/user&quot;
+    }
+  },
+  &quot;triggers&quot;: [
+    {
+      &quot;key&quot;: &quot;new_issue&quot;,
+      &quot;name&quot;: &quot;New issue&quot;,
+      &quot;description&quot;: &quot;Fires when an issue is opened in a repository.&quot;,
+      &quot;kind&quot;: &quot;polling&quot;,
+      &quot;intervalSeconds&quot;: 300,
+      &quot;operation&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;url&quot;: &quot;/repos/{{inputs.repo}}/issues&quot;,
+        &quot;query&quot;: {
+          &quot;state&quot;: &quot;open&quot;,
+          &quot;sort&quot;: &quot;created&quot;,
+          &quot;direction&quot;: &quot;desc&quot;,
+          &quot;per_page&quot;: &quot;30&quot;
+        }
+      },
+      &quot;dedupeKey&quot;: &quot;id&quot;,
+      &quot;order&quot;: &quot;newestFirst&quot;,
+      &quot;inputs&quot;: [
+        {
+          &quot;$ref&quot;: &quot;#/definitions/fields/repo&quot;
+        }
+      ],
+      &quot;sample&quot;: {
+        &quot;id&quot;: 1,
+        &quot;number&quot;: 42,
+        &quot;title&quot;: &quot;Bug: login fails&quot;,
+        &quot;html_url&quot;: &quot;https://github.com/acme/app/issues/42&quot;,
+        &quot;user&quot;: {
+          &quot;login&quot;: &quot;octo&quot;
+        }
+      },
+      &quot;dedupe&quot;: {
+        &quot;strategy&quot;: &quot;lastId&quot;,
+        &quot;path&quot;: &quot;id&quot;
+      },
+      &quot;firstRun&quot;: &quot;emitNone&quot;
+    },
+    {
+      &quot;key&quot;: &quot;issue_opened&quot;,
+      &quot;name&quot;: &quot;Issue opened (instant)&quot;,
+      &quot;description&quot;: &quot;Fires instantly when an issue is opened. Trigloop registers the webhook on GitHub when you turn the workflow on and removes it when you turn it off.&quot;,
+      &quot;kind&quot;: &quot;webhook&quot;,
+      &quot;inputs&quot;: [
+        {
+          &quot;$ref&quot;: &quot;#/definitions/fields/repo&quot;
+        }
+      ],
+      &quot;verify&quot;: {
+        &quot;type&quot;: &quot;hmacSha256&quot;,
+        &quot;header&quot;: &quot;x-hub-signature-256&quot;,
+        &quot;secretField&quot;: &quot;$subscription&quot;,
+        &quot;prefix&quot;: &quot;sha256=&quot;
+      },
+      &quot;dedupeKey&quot;: &quot;headers.x-github-delivery&quot;,
+      &quot;subscribe&quot;: {
+        &quot;create&quot;: {
+          &quot;method&quot;: &quot;POST&quot;,
+          &quot;url&quot;: &quot;/repos/{{inputs.repo}}/hooks&quot;,
+          &quot;body&quot;: {
+            &quot;type&quot;: &quot;json&quot;,
+            &quot;value&quot;: {
+              &quot;name&quot;: &quot;web&quot;,
+              &quot;active&quot;: true,
+              &quot;events&quot;: [
+                &quot;issues&quot;
+              ],
+              &quot;config&quot;: {
+                &quot;url&quot;: &quot;{{webhook.url}}&quot;,
+                &quot;content_type&quot;: &quot;json&quot;,
+                &quot;secret&quot;: &quot;{{webhook.secret}}&quot;
+              }
+            }
+          },
+          &quot;successStatus&quot;: [
+            201
+          ]
+        },
+        &quot;delete&quot;: {
+          &quot;method&quot;: &quot;DELETE&quot;,
+          &quot;url&quot;: &quot;/repos/{{inputs.repo}}/hooks/{{webhook.externalId}}&quot;,
+          &quot;successStatus&quot;: [
+            204,
+            404
+          ]
+        },
+        &quot;check&quot;: {
+          &quot;method&quot;: &quot;GET&quot;,
+          &quot;url&quot;: &quot;/repos/{{inputs.repo}}/hooks/{{webhook.externalId}}&quot;
+        },
+        &quot;idPath&quot;: &quot;id&quot;,
+        &quot;generateSecret&quot;: true
+      },
+      &quot;sample&quot;: {
+        &quot;body&quot;: {
+          &quot;action&quot;: &quot;opened&quot;,
+          &quot;issue&quot;: {
+            &quot;id&quot;: 1,
+            &quot;number&quot;: 42,
+            &quot;title&quot;: &quot;Bug: login fails&quot;
+          }
+        }
+      }
+    }
+  ],
+  &quot;actions&quot;: [
+    {
+      &quot;key&quot;: &quot;create_issue&quot;,
+      &quot;name&quot;: &quot;Create issue&quot;,
+      &quot;description&quot;: &quot;Opens a new issue.&quot;,
+      &quot;kind&quot;: &quot;http&quot;,
+      &quot;inputs&quot;: [
+        {
+          &quot;$ref&quot;: &quot;#/definitions/fields/repo&quot;
+        },
+        {
+          &quot;key&quot;: &quot;assignee&quot;,
+          &quot;label&quot;: &quot;Assignee&quot;,
+          &quot;type&quot;: &quot;select&quot;,
+          &quot;dependsOn&quot;: [
+            &quot;repo&quot;
+          ],
+          &quot;dynamicOptions&quot;: {
+            &quot;operation&quot;: &quot;list_assignees&quot;,
+            &quot;valuePath&quot;: &quot;login&quot;,
+            &quot;labelPath&quot;: &quot;login&quot;
+          }
+        },
+        {
+          &quot;key&quot;: &quot;title&quot;,
+          &quot;label&quot;: &quot;Title&quot;,
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;required&quot;: true
+        },
+        {
+          &quot;key&quot;: &quot;body&quot;,
+          &quot;label&quot;: &quot;Body&quot;,
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;helpText&quot;: &quot;Markdown supported.&quot;
+        }
+      ],
+      &quot;operation&quot;: {
+        &quot;method&quot;: &quot;POST&quot;,
+        &quot;url&quot;: &quot;/repos/{{inputs.repo}}/issues&quot;,
+        &quot;body&quot;: {
+          &quot;type&quot;: &quot;json&quot;,
+          &quot;value&quot;: {
+            &quot;title&quot;: &quot;{{inputs.title}}&quot;,
+            &quot;body&quot;: &quot;{{inputs.body}}&quot;,
+            &quot;assignee&quot;: &quot;{{inputs.assignee}}&quot;
+          }
+        },
+        &quot;output&quot;: {
+          &quot;map&quot;: {
+            &quot;id&quot;: &quot;{{response.body.id}}&quot;,
+            &quot;number&quot;: &quot;{{response.body.number}}&quot;,
+            &quot;url&quot;: &quot;{{response.body.html_url}}&quot;
+          }
+        }
+      },
+      &quot;sample&quot;: {
+        &quot;id&quot;: 1,
+        &quot;number&quot;: 43,
+        &quot;url&quot;: &quot;https://github.com/acme/app/issues/43&quot;
+      },
+      &quot;agent&quot;: {
+        &quot;classification&quot;: &quot;write&quot;,
+        &quot;idempotent&quot;: false
+      }
+    },
+    {
+      &quot;key&quot;: &quot;list_repos&quot;,
+      &quot;name&quot;: &quot;List repositories&quot;,
+      &quot;description&quot;: &quot;Helper for repository dropdowns.&quot;,
+      &quot;hidden&quot;: true,
+      &quot;kind&quot;: &quot;http&quot;,
+      &quot;inputs&quot;: [],
+      &quot;operation&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;url&quot;: &quot;/user/repos&quot;,
+        &quot;query&quot;: {
+          &quot;per_page&quot;: &quot;100&quot;,
+          &quot;sort&quot;: &quot;updated&quot;
+        },
+        &quot;paginate&quot;: {
+          &quot;type&quot;: &quot;linkHeader&quot;,
+          &quot;maxPages&quot;: 5
+        }
+      },
+      &quot;sample&quot;: [
+        {
+          &quot;full_name&quot;: &quot;acme/app&quot;
+        }
+      ],
+      &quot;agent&quot;: {
+        &quot;classification&quot;: &quot;read&quot;,
+        &quot;idempotent&quot;: true
+      }
+    },
+    {
+      &quot;key&quot;: &quot;list_assignees&quot;,
+      &quot;name&quot;: &quot;List assignees&quot;,
+      &quot;description&quot;: &quot;Helper for the Assignee dropdown; depends on repo.&quot;,
+      &quot;hidden&quot;: true,
+      &quot;kind&quot;: &quot;http&quot;,
+      &quot;inputs&quot;: [
+        {
+          &quot;key&quot;: &quot;repo&quot;,
+          &quot;label&quot;: &quot;Repository&quot;,
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;required&quot;: true
+        }
+      ],
+      &quot;operation&quot;: {
+        &quot;method&quot;: &quot;GET&quot;,
+        &quot;url&quot;: &quot;/repos/{{inputs.repo}}/assignees&quot;
+      },
+      &quot;sample&quot;: [
+        {
+          &quot;login&quot;: &quot;octo&quot;
+        }
+      ],
+      &quot;agent&quot;: {
+        &quot;classification&quot;: &quot;read&quot;,
+        &quot;idempotent&quot;: true
+      }
+    }
+  ],
+  &quot;definitions&quot;: {
+    &quot;fields&quot;: {
+      &quot;repo&quot;: {
+        &quot;key&quot;: &quot;repo&quot;,
+        &quot;label&quot;: &quot;Repository&quot;,
+        &quot;type&quot;: &quot;resource&quot;,
+        &quot;required&quot;: true,
+        &quot;mappable&quot;: false,
+        &quot;resource&quot;: {
+          &quot;modes&quot;: [
+            &quot;list&quot;,
+            &quot;url&quot;,
+            &quot;id&quot;
+          ],
+          &quot;list&quot;: {
+            &quot;operation&quot;: &quot;list_repos&quot;,
+            &quot;valuePath&quot;: &quot;full_name&quot;,
+            &quot;labelPath&quot;: &quot;full_name&quot;,
+            &quot;searchable&quot;: true
+          },
+          &quot;urlPattern&quot;: &quot;^https://github\\.com/(?&lt;id&gt;[^/]+/[^/#?]+)&quot;,
+          &quot;idPattern&quot;: &quot;^[^/\\s]+/[^/\\s]+$&quot;
+        },
+        &quot;helpText&quot;: &quot;Pick a repository, paste its URL, or type `owner/name`.&quot;
+      }
+    }
+  },
+  &quot;rateLimit&quot;: {
+    &quot;requestsPerMinute&quot;: 60,
+    &quot;concurrency&quot;: 4
+  }
+}
+</code></pre></article></main><link rel="preload" as="image" href="/trigloop/art/mark.svg"/><footer><div class="wrap"><div class="footer-links"><div><a href="/trigloop/" aria-label="Trigloop home"><span class="tl-logo"><img src="/trigloop/art/mark.svg" width="32" height="32" alt=""/>Trigloop</span></a><p>The open-source, self-hosted workflow automation platform. A Zapier alternative you own.</p></div><div><h3>Product</h3><a href="/trigloop/">Features</a><a href="/trigloop/integrations/">Integrations</a><a href="/trigloop/">Pricing</a><a href="https://github.com/tanzir71/trigloop/blob/main/PROGRESS.md">Changelog</a></div><div><h3>Resources</h3><a href="/trigloop/docs/">Documentation</a><a href="/trigloop/docs/manifest-spec/">Manifest spec</a><a href="/trigloop/docs/self-hosting/">Self-hosting guide</a><a href="/trigloop/blog/">Blog</a></div><div><h3>Compare</h3><a href="/trigloop/compare/zapier-alternative/">Zapier alternative</a><a href="/trigloop/compare/make-alternative/">Make alternative</a><a href="/trigloop/compare/n8n-alternative/">n8n alternative</a><a href="/trigloop/compare/ifttt-alternative/">IFTTT alternative</a><a href="/trigloop/compare/automatisch-alternative/">Automatisch alternative</a></div><div><h3>Company</h3><a href="https://github.com/tanzir71/trigloop">GitHub</a><a href="/trigloop/about/">About</a><a href="/trigloop/privacy/">Privacy</a><a href="/trigloop/terms/">Terms</a></div></div><div class="copyright"><span>© 2026 Trigloop. MIT. Hosted on GitHub Pages.</span><span>Designed &amp; built by <a href="https://tanziro.com">tanziro.com</a></span></div></div></footer> <script type="module">document.querySelectorAll("[data-copy]").forEach(e=>{const o=e.textContent;e.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.dataset.copy),e.textContent="Copied!"}catch{e.textContent="Select text to copy"}window.setTimeout(()=>e.textContent=o,2e3)})});const t=document.querySelector(".mobile-menu");document.addEventListener("click",e=>{t&&(!t.contains(e.target)||e.target.closest("a"))&&(t.open=!1)});document.addEventListener("keydown",e=>{t?.open&&e.key==="Escape"&&(t.open=!1,t.querySelector("summary")?.focus())});</script> </body></html>

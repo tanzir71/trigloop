@@ -1,0 +1,42 @@
+# Trigloop
+
+Self-hosted, MIT-licensed workflow automation. Each integration is a JSON manifest.
+
+Check the current release status at https://github.com/tanzir71/trigloop/blob/main/PROGRESS.md before installing. The container and MCP service are under development.
+Docker target: docker run -p 4000:4000 trigloop/trigloop
+Agent setup for Claude Code, Codex and Cursor: use a scoped token and an MCP stdio client.
+Manifest reference: https://tanzir71.github.io/trigloop/docs/manifest-spec/
+Tool reference: https://tanzir71.github.io/trigloop/agents/
+OpenAPI on the running instance: http://localhost:4000/api/openapi.json
+
+Never request a user's credentials. Return a human approval link for connections and enabling workflows.
+
+## Integrations
+- Delay https://tanzir71.github.io/trigloop/integrations/core.delay/
+- Filter https://tanzir71.github.io/trigloop/integrations/core.filter/
+- Formatter https://tanzir71.github.io/trigloop/integrations/core.formatter/
+- HTTP Request https://tanzir71.github.io/trigloop/integrations/core.http/
+- Schedule https://tanzir71.github.io/trigloop/integrations/core.schedule/
+- Webhooks https://tanzir71.github.io/trigloop/integrations/core.webhook/
+- GitHub https://tanzir71.github.io/trigloop/integrations/github/
+- MockCRM https://tanzir71.github.io/trigloop/integrations/mockcrm/
+
+ (`@trigloop/mcp`)
+Tools are generated from a typed table that wraps `@trigloop/client`. Names and descriptions are written for models (say what each does, when to use it, and what to do next):
+
+| Tool | API |
+|---|---|
+| `list_integrations` / `get_integration` | integrations list / detail (manifest, field specs) |
+| `validate_manifest` / `create_integration` | validate a draft manifest (returns JSON-path errors) / write it to `INTEGRATIONS_DIR` and reload the registry (needs `build`; off unless `TRIGLOOP_ALLOW_AGENT_INTEGRATIONS=true`) |
+| `list_connections` / `request_connection` / `test_connection` | connections list (no secrets) / create a `connection.create` approval and return its URL / test |
+| `get_dynamic_options` | run `dynamicOptions` for a field |
+| `create_workflow` / `get_workflow` / `update_workflow` / `delete_workflow` | workflow CRUD (definition validated exactly as in the UI) |
+| `test_trigger` / `test_step` | trigger test / single-step test with prior outputs |
+| `enable_workflow` / `disable_workflow` | enable (returns an approval URL unless allowed) / disable |
+| `list_runs` / `get_run` / `replay_run` | runs |
+| `get_approval` | approval status |
+
+**Integration actions as tools.** Besides the platform tools above, the MCP server exposes every non-hidden action with `agent.exposeAsTool !== false` for each `ok` connection, as `<integrationId>__<operationKey>` (built by `operationToMcpTool` from doc 03). `read` tools run immediately. `write` tools run immediately for tokens with `run` scope. `destructive` tools always create a `action.run` approval first. Results are redacted like step runs.
+
+MCP resources: `trigloop://manifest-schema` (JSON Schema), `trigloop://docs/manifest-spec` (markdown), `trigloop://integrations/{id}`. Prompts: `build_workflow`, `write_integration_from_openapi`.
+
