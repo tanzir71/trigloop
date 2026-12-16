@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { files, id } from '@trigloop/db'
 import { getPath } from '@trigloop/templating'
+import { FieldSpecSchema, jsonSchemaToFieldSpec, JsonSchemaLiteSchema } from '@trigloop/schema'
 import { request } from '@trigloop/engine'
 import { type Context, invalid, meta, params, name, values, need, workspace } from './context'
 export function integrationRoutes({ app, registry, store }: Context) {
@@ -111,6 +112,49 @@ export function integrationRoutes({ app, registry, store }: Context) {
               (spec.nextCursorPath ? getPath(output, spec.nextCursorPath) : undefined),
           }
         : items
+    },
+  )
+  app.post(
+    '/api/integrations/:id/operations/:key/fields',
+    {
+      schema: {
+        ...meta(
+          'getDynamicFields',
+          'Load dependent input fields from a manifest read operation',
+          'build',
+        ),
+        params: params.extend({ key: name }),
+        body: z.object({ inputs: values, connectionId: name.optional(), fieldKey: name }),
+      },
+    },
+    async (req) => {
+      const m = need(registry.get(req.params.id)),
+        op = need(registry.getOperation(m.id, req.params.key))
+      const spec = need(op.dynamicFields)
+      if (!op.inputs.some((f) => f.type === 'dynamic' && f.key === req.body.fieldKey))
+        return invalid('Unknown dynamic field')
+      const source = need(m.actions.find((o) => o.key === spec.operation))
+      if (
+        source.kind !== 'http' ||
+        (source.operation.method !== 'GET' && source.agent?.classification !== 'read')
+      )
+        return invalid('Expected a read operation')
+      const workspaceId = workspace(req),
+        { connectionId, inputs } = req.body
+      const row =
+        m.auth.type === 'none' ? undefined : need(store.connection(workspaceId, connectionId ?? ''))
+      if (row && row.integrationId !== m.id) invalid('Incompatible connection')
+      const { output } = await request({
+        manifest: m,
+        operation: source.operation,
+        inputs,
+        access: { store, workspaceId, connectionId },
+        connection: row && store.decrypt(row),
+      })
+      const fields = getPath(output, spec.itemsPath)
+      return spec.format === 'fieldSpec'
+        ? z.array(FieldSpecSchema).parse(fields)
+        : jsonSchemaToFieldSpec(JsonSchemaLiteSchema.parse(fields))
     },
   )
   app.post(

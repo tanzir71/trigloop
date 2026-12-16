@@ -216,7 +216,7 @@ export function ControlView(p: RenderProps) {
   const [override, toggle] = useState(false)
   if (!Object.hasOwn(fieldRegistry, f.type))
     return <Alert tone="danger">Unsupported field type: {f.type}</Alert>
-  if (f.secret && p.ctx.mode === 'auth') {
+  if (f.secret) {
     const saved = secretPlaceholder.safeParse(value).success
     return (
       <SecretInput

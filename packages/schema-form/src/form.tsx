@@ -60,7 +60,7 @@ function Editable({ fields, value, context: ctx, onChange, onValidityChange }: S
   const values = defaults(fields, value)
   const visible = activeFields(fields, values)
   const check = visible.filter(
-    (f) => !(ctx.mode === 'auth' && f.secret && secretPlaceholder.safeParse(values[f.key]).success),
+    (f) => !(f.secret && secretPlaceholder.safeParse(values[f.key]).success),
   )
   const schema = buildZodFromFields(check, { allowTemplates: ctx.mode === 'config' })
   const { control } = useForm<Values>({

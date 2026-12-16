@@ -169,12 +169,16 @@ export function connectionRoutes(ctx: Context) {
     {
       schema: {
         ...meta('testCredentials', 'Check unsaved credentials', 'session'),
-        body: credentials.omit({ label: true }),
+        body: credentials.omit({ label: true }).extend({ connectionId: name.optional() }),
       },
     },
     (req) => {
       const m = manifest(registry, req.body.integrationId)
-      return test(m, validate(m, req.body.values))
+      const prev = req.body.connectionId
+        ? need(store.connection(workspace(req), req.body.connectionId))
+        : undefined
+      if (prev && prev.integrationId !== m.id) invalid('Incompatible connection')
+      return test(m, validate(m, req.body.values, prev ? store.decrypt(prev) : {}))
     },
   )
   app.post(

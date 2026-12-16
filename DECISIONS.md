@@ -69,3 +69,10 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - Save provider subscription identifiers alongside the encrypted signing secret. Cancel the lease of each trigger job on disable and check the current workflow version again after network requests.
 - Fire once for a missed schedule and calculate the next occurrence from the current time. For polling, use chronological order for first-run selection, downstream execution and the last-value cursor. Track the dedupe high-water mark separately from an optional provider cursor.
 - A webhook test can wait up to 30 seconds for the latest event. Accept a shorter wait for clients that only need a recent sample.
+
+## #10: Editor state and run navigation (2026-12-16, M7)
+
+- Choose both the integration and operation before adding a step to the saved draft. Serialize saves, debounce by one second, and flush changes before a test, navigation to run history, or activation. Guard against leaving a page with unsaved edits.
+- The global Runs link opens the most recently updated workflow with a workflow selector. The workflow-specific route preserves cursor pagination. Ask before replaying since replay may repeat writes.
+- Resolve dynamic form fields through a scoped read operation. Treat a webhook verification field as a secret in configuration, based on the manifest's verification descriptor.
+- Run the browser smoke against the local development processes and the mock service. Keep production E2E and the new integration proof in M9.

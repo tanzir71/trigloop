@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current milestone: **M7**. Last green tag: **m6**
+Current milestone: **M8**. Last green tag: **m7**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
@@ -10,8 +10,8 @@ Current milestone: **M7**. Last green tag: **m6**
 | M3 Schema renderer | ✅ | m3 | [495580f](https://github.com/tanzir71/trigloop/commit/m3) | 2026-12-16 |
 | M4 Persistence and API | ✅ | m4 | [3b6b247](https://github.com/tanzir71/trigloop/commit/m4) | 2026-12-16 |
 | M5 Execution engine and worker | ✅ | m5 | [008076a](https://github.com/tanzir71/trigloop/commit/m5) | 2026-12-16 |
-| M6 Triggers | ✅ | m6 | [m6](https://github.com/tanzir71/trigloop/commit/m6) | 2026-12-16 |
-| M7 Generic web app | ⬜ | | | |
+| M6 Triggers | ✅ | m6 | [86a959f](https://github.com/tanzir71/trigloop/commit/m6) | 2026-12-16 |
+| M7 Generic web app | ✅ | m7 | [m7](https://github.com/tanzir71/trigloop/commit/m7) | 2026-12-16 |
 | M8 Accounts and OAuth2 | ⬜ | | | |
 | M9 Hardening, E2E, extensibility proof | ⬜ | | | |
 | M10 Agent interface (MCP, CLI, approvals) | ⬜ | | | |
@@ -90,8 +90,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M6 — webhooks, schedules and polling (2026-12-16)
 
-- Tag [m6](https://github.com/tanzir71/trigloop/commit/m6)
+- Tag [86a959f](https://github.com/tanzir71/trigloop/commit/m6)
 - Added signed webhook ingress and subscription repair, schedule and polling jobs, long-poll trigger tests and disable-time cleanup.
 - Tests — 143 passing tests including an API-to-worker webhook, five-minute fake-clock fires, CRM subscriptions, deduplication and cursor ordering. Full local gate passed.
 - Decisions — See DECISIONS #9.
 - Known gaps — No known milestone gaps.
+
+### M7 — manifest-driven workflow editor and run history (2026-12-16)
+
+- Tag [m7](https://github.com/tanzir71/trigloop/commit/m7)
+- Built the catalog, connection management, editor, testing drawer, autosave, settings and run inspection. Browser smoke in pnpm dev built the webhook → email filter → uppercase formatter → mock HTTP POST journey through the UI. Verified ADA LOVELACE in the response and a successful replay.
+- Tests — 147 passing tests, including MSW route tests for search, credential entry, token insertion and failed attempts. Full local gate passed.
+- Decisions — See DECISIONS #10.
+- Known gaps — M8 replaces the development account and adds OAuth.
