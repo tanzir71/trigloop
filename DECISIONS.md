@@ -82,3 +82,11 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - Replace all implicit sessions, including test fixtures, with real signup or login. Hash passwords with Argon2id, sign a random cookie, store only its digest and expire it after 30 days. Reject cross-site mutations from browsers.
 - Keep the offline OAuth provider manifest under fixtures. Require HTTPS except for local loopback tests. Use PKCE unless the provider explicitly opts out. Bind single-use authorization state to its workspace and limit redirects to local product pages.
 - Seed a disabled demo from fixtures/demo.json. Use TRIGLOOP_SEED_PASSWORD if set, otherwise generate the initial password once in DATA_DIR/seed-password with restrictive permissions. Re-running the seed preserves existing passwords and workflows.
+
+## #12: Packaging and browser proof (2026-12-16, M9)
+
+- Run the compiled API and worker entry points with the tsx loader for workspace package exports. The API serves only the built web assets and SPA fallback. Reserve API, webhook, OAuth and MCP paths from that fallback.
+- Use a local-only Compose bootstrap with persistent data and integrations volumes, a generated encryption key and seed password, and the mock service. Production outside this bootstrap still requires explicit secrets.
+- Exercise a separate test instance on loopback with a temporary database and integration directory. Compare source diffs before and after the new manifest proof. The proof tolerates pre-existing workspace edits.
+- Defer sign-in form validation messages until the first submit. The shared renderer retains its default immediate validation elsewhere.
+- Docker Compose configuration validated. The Docker Desktop Linux engine was unavailable on this host, including for docker build --check. Neither a container build nor a Compose boot is claimed.

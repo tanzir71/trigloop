@@ -1,0 +1,80 @@
+{
+  "manifestVersion": 1,
+  "id": "notely",
+  "name": "Notely",
+  "version": "1.0.0",
+  "category": "productivity",
+  "description": "Save notes to the offline mock service.",
+  "icon": "lucide:braces",
+  "baseUrl": "{{connection.baseUrl}}",
+  "auth": {
+    "type": "apiKey",
+    "label": "Notely credentials",
+    "fields": [
+      {
+        "key": "baseUrl",
+        "type": "string",
+        "label": "Notes server",
+        "default": "http://127.0.0.1:4100",
+        "required": true,
+        "mappable": false
+      },
+      {
+        "key": "key",
+        "type": "string",
+        "label": "Notes key",
+        "required": true,
+        "secret": true,
+        "mappable": false
+      }
+    ],
+    "apply": {
+      "headers": {
+        "X-Api-Key": "{{connection.key}}"
+      }
+    },
+    "test": {
+      "method": "GET",
+      "url": "/me",
+      "expect": [
+        {
+          "path": "body.ok",
+          "op": "isTrue"
+        }
+      ]
+    }
+  },
+  "triggers": [],
+  "actions": [
+    {
+      "kind": "http",
+      "key": "save_note",
+      "name": "Save note",
+      "description": "Create a note",
+      "inputs": [
+        {
+          "key": "content",
+          "label": "Note text",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "operation": {
+        "url": "/echo",
+        "method": "POST",
+        "body": {
+          "type": "json",
+          "value": {
+            "content": "{{inputs.content}}"
+          }
+        },
+        "output": {
+          "path": "body.body"
+        }
+      },
+      "agent": {
+        "classification": "write"
+      }
+    }
+  ]
+}

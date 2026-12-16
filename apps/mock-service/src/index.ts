@@ -142,4 +142,4 @@ export function mockService() {
   return app
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  await mockService().listen({ host: '127.0.0.1', port: 4100 })
+  await mockService().listen({ host: '127.0.0.1', port: Number(process.env.MOCK_PORT ?? 4100) })

@@ -8,18 +8,19 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "turbo run dev --parallel",
+    "dev": "turbo run dev --filter=@trigloop/web --filter=@trigloop/api --filter=@trigloop/mock-service --filter=@trigloop/worker",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "turbo run build",
     "check:no-bespoke": "tsx scripts/check-no-bespoke.ts",
     "validate:integrations": "tsx scripts/validate-integrations.ts",
-    "e2e": "playwright test",
+    "e2e": "pnpm build && playwright test",
     "format": "prettier --write .",
     "site:build": "pnpm --filter @trigloop/site build",
     "site:dev": "pnpm --filter @trigloop/site dev",
-    "seed": "tsx apps/api/src/seed.ts"
+    "seed": "tsx apps/api/src/seed.ts",
+    "start": "node scripts/start.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current milestone: **M9**. Last green tag: **m8**
+Current milestone: **M10**. Last green tag: **m9**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
@@ -12,8 +12,8 @@ Current milestone: **M9**. Last green tag: **m8**
 | M5 Execution engine and worker | ✅ | m5 | [008076a](https://github.com/tanzir71/trigloop/commit/m5) | 2026-12-16 |
 | M6 Triggers | ✅ | m6 | [86a959f](https://github.com/tanzir71/trigloop/commit/m6) | 2026-12-16 |
 | M7 Generic web app | ✅ | m7 | [1695cc7](https://github.com/tanzir71/trigloop/commit/m7) | 2026-12-16 |
-| M8 Accounts and OAuth2 | ✅ | m8 | [m8](https://github.com/tanzir71/trigloop/commit/m8) | 2026-12-16 |
-| M9 Hardening, E2E, extensibility proof | ⬜ | | | |
+| M8 Accounts and OAuth2 | ✅ | m8 | [57ae3b6](https://github.com/tanzir71/trigloop/commit/m8) | 2026-12-16 |
+| M9 Hardening, E2E, extensibility proof | ✅ | m9 | [m9](https://github.com/tanzir71/trigloop/commit/m9) | 2026-12-16 |
 | M10 Agent interface (MCP, CLI, approvals) | ⬜ | | | |
 | M11 Site, subpages and GitHub Pages | ⬜ | | | |
 
@@ -106,8 +106,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M8 — account sessions and OAuth connections (2026-12-16)
 
-- Tag [m8](https://github.com/tanzir71/trigloop/commit/m8)
+- Tag [57ae3b6](https://github.com/tanzir71/trigloop/commit/m8)
 - Added Argon2id accounts, authenticated routes, a local demo seed and generic OAuth2 with PKCE, refresh and reconnect. Verified the seeded login, protected Settings redirect and logout in Chromium.
 - Tests — 150 passing tests including production cookie flags, cross-workspace isolation and an offline OAuth flow. Full local gate passed.
 - Decisions — See DECISIONS #11.
 - Known gaps — The OAuth provider is a test-only fixture.
+
+### M9 — production server, end-to-end tests and integration proof (2026-12-16)
+
+- Tag [m9](https://github.com/tanzir71/trigloop/commit/m9)
+- Shipped the SPA server, process runner, Compose definition, multi-stage Dockerfile, field reference and Notely manifest proof. Both headless production tests passed, including replay and installing a manifest without application changes.
+- Tests — 150 passing unit and integration tests in under two minutes, 2 passing Playwright tests and a valid docker compose config. Full local gate passed.
+- Decisions — See DECISIONS #12.
+- Known gaps — Docker Desktop Linux engine pipe unavailable, so neither docker build --check nor Compose boot could run.

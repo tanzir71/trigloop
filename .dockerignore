@@ -1,0 +1,16 @@
+.git
+.npmrc
+**/node_modules
+**/dist
+**/.turbo
+**/.astro
+**/.data
+**/.env*
+**/*.sqlite*
+**/*.db*
+**/*.key
+**/*.pem
+**/test-results
+**/playwright-report
+**/coverage
+

@@ -94,7 +94,9 @@ function Editable({ fields, value, context: ctx, onChange, onValidityChange }: S
           control={control}
           ctx={ctx}
           values={values}
-          error={errors[spec.key]?.message as string | undefined}
+          error={
+            ctx.showErrors === false ? undefined : (errors[spec.key]?.message as string | undefined)
+          }
           change={(v) => onChange?.(defaults(fields, { ...values, [spec.key]: v }))}
         />
       ))}

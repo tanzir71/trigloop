@@ -36,7 +36,8 @@ function target() {
 }
 export function SignIn({ signup = false }: { signup?: boolean }) {
   const [values, set] = useState<Values>({})
-  const task = useTask()
+  const task = useTask(),
+    [submitted, submit] = useState(false)
   const action = signup ? 'Create account' : 'Sign in'
   return (
     <main className="account">
@@ -47,6 +48,7 @@ export function SignIn({ signup = false }: { signup?: boolean }) {
             <form
               onSubmit={(e) => {
                 e.preventDefault()
+                submit(true)
                 void task.run(async () => {
                   await api(signup ? '/auth/signup' : '/auth/login', 'POST', values)
                   go(target())
@@ -59,7 +61,7 @@ export function SignIn({ signup = false }: { signup?: boolean }) {
                   fields={fields}
                   value={values}
                   onChange={set}
-                  context={{ mode: 'auth' }}
+                  context={{ mode: 'auth', showErrors: submitted }}
                 />
                 {task.message}
                 <Button type="submit" loading={task.busy}>

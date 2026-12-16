@@ -1,3 +1,6 @@
+import { join } from 'node:path'
+import { existsSync } from 'node:fs'
+import staticFiles from '@fastify/static'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
 import multipart from '@fastify/multipart'
@@ -11,7 +14,7 @@ import {
 import { ZodError } from 'zod'
 import { IntegrationRegistry } from '@trigloop/schema/registry'
 import { manifestJsonSchema, issues } from '@trigloop/schema'
-import { loadConfig, Store } from '@trigloop/db'
+import { root, loadConfig, Store } from '@trigloop/db'
 import { ApiError, meta } from './context'
 import { oauthRoutes } from './oauth'
 import { auth } from './auth'
@@ -96,6 +99,18 @@ export async function createServer(config = loadConfig()) {
   const tests = new TestOutputs()
   runRoutes(ctx, tests)
   await triggerRoutes(ctx, tests)
+  const web = join(root, 'apps/web/dist')
+  if (config.NODE_ENV === 'production' && existsSync(join(web, 'index.html'))) {
+    await app.register(staticFiles, { root: web, serve: false })
+    app.setNotFoundHandler((req, res) => {
+      const path = req.url.split('?')[0]
+      if (req.method !== 'GET' || /^\/(api|hooks|oauth|mcp)(\/|$)/.test(path))
+        return res.code(404).send({ error: { code: 'NOT_FOUND', message: 'Not found' } })
+      if (/^\/assets\/[\w.-]+$/.test(path) || path === '/mark.svg')
+        return res.sendFile(path.slice(1))
+      return res.header('Cache-Control', 'no-cache').sendFile('index.html')
+    })
+  }
   await app.ready()
   return ctx
 }

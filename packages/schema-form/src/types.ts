@@ -5,6 +5,7 @@ export type TokenCatalog = { id: string; label: string; paths: string[] }[]
 export type SchemaFormContext = {
   mode: 'auth' | 'config'
   readOnly?: boolean
+  showErrors?: boolean
   tokenIcon?: ReactNode
   selectIcon?: ReactNode
   tokenCatalog?: TokenCatalog
