@@ -1,0 +1,163 @@
+{
+  "manifestVersion": 1,
+  "id": "core.http",
+  "name": "HTTP Request",
+  "description": "Call any HTTP API.",
+  "version": "1.0.0",
+  "category": "core",
+  "icon": "lucide:globe",
+  "auth": {
+    "type": "none"
+  },
+  "triggers": [],
+  "actions": [
+    {
+      "key": "request",
+      "name": "Make a request",
+      "description": "Send an HTTP request and return the response.",
+      "kind": "builtin",
+      "builtin": "http.request",
+      "inputs": [
+        {
+          "key": "method",
+          "label": "Method",
+          "type": "select",
+          "required": true,
+          "default": "POST",
+          "mappable": false,
+          "options": [
+            {
+              "value": "GET",
+              "label": "GET"
+            },
+            {
+              "value": "POST",
+              "label": "POST"
+            },
+            {
+              "value": "PUT",
+              "label": "PUT"
+            },
+            {
+              "value": "PATCH",
+              "label": "PATCH"
+            },
+            {
+              "value": "DELETE",
+              "label": "DELETE"
+            }
+          ]
+        },
+        {
+          "key": "url",
+          "label": "URL",
+          "type": "string",
+          "required": true,
+          "placeholder": "https://api.example.com/items"
+        },
+        {
+          "key": "headers",
+          "label": "Headers",
+          "type": "keyValue"
+        },
+        {
+          "key": "query",
+          "label": "Query parameters",
+          "type": "keyValue"
+        },
+        {
+          "key": "bodyType",
+          "label": "Body",
+          "type": "select",
+          "default": "json",
+          "mappable": false,
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "json",
+              "label": "JSON"
+            },
+            {
+              "value": "form",
+              "label": "Form (urlencoded)"
+            },
+            {
+              "value": "raw",
+              "label": "Raw"
+            }
+          ]
+        },
+        {
+          "key": "jsonBody",
+          "label": "JSON body",
+          "type": "json",
+          "visibleWhen": {
+            "field": "bodyType",
+            "op": "eq",
+            "value": "json"
+          }
+        },
+        {
+          "key": "formBody",
+          "label": "Form fields",
+          "type": "keyValue",
+          "visibleWhen": {
+            "field": "bodyType",
+            "op": "eq",
+            "value": "form"
+          }
+        },
+        {
+          "key": "rawBody",
+          "label": "Raw body",
+          "type": "text",
+          "visibleWhen": {
+            "field": "bodyType",
+            "op": "eq",
+            "value": "raw"
+          }
+        },
+        {
+          "key": "contentType",
+          "label": "Content-Type",
+          "type": "string",
+          "default": "text/plain",
+          "mappable": false,
+          "visibleWhen": {
+            "field": "bodyType",
+            "op": "eq",
+            "value": "raw"
+          }
+        },
+        {
+          "key": "timeoutMs",
+          "label": "Timeout (ms)",
+          "type": "number",
+          "default": 30000,
+          "mappable": false,
+          "validation": {
+            "min": 1000,
+            "max": 120000
+          }
+        }
+      ],
+      "sample": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ok": true
+        }
+      },
+      "agent": {
+        "classification": "write",
+        "idempotent": false,
+        "description": "Sends any HTTP request. Treat as a write: it can change data on the target server."
+      }
+    }
+  ]
+}

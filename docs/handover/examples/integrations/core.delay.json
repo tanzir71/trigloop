@@ -1,0 +1,67 @@
+{
+  "manifestVersion": 1,
+  "id": "core.delay",
+  "name": "Delay",
+  "description": "Pause the run before the next step.",
+  "version": "1.0.0",
+  "category": "core",
+  "icon": "lucide:hourglass",
+  "auth": {
+    "type": "none"
+  },
+  "triggers": [],
+  "actions": [
+    {
+      "key": "delay_for",
+      "name": "Delay for",
+      "description": "Wait a fixed amount of time (max 7 days).",
+      "kind": "builtin",
+      "builtin": "delay",
+      "inputs": [
+        {
+          "key": "amount",
+          "label": "Amount",
+          "type": "number",
+          "required": true,
+          "default": 5,
+          "validation": {
+            "min": 1
+          }
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "type": "select",
+          "required": true,
+          "default": "minutes",
+          "mappable": false,
+          "options": [
+            {
+              "value": "seconds",
+              "label": "Seconds"
+            },
+            {
+              "value": "minutes",
+              "label": "Minutes"
+            },
+            {
+              "value": "hours",
+              "label": "Hours"
+            },
+            {
+              "value": "days",
+              "label": "Days"
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "resumedAt": "2026-12-16T09:05:00.000Z"
+      },
+      "agent": {
+        "classification": "read",
+        "idempotent": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "manifestVersion": 1,
+  "id": "core.webhook",
+  "name": "Webhooks",
+  "description": "Start a workflow when any app sends an HTTP request to a unique URL.",
+  "version": "1.0.0",
+  "category": "core",
+  "icon": "lucide:webhook",
+  "auth": { "type": "none" },
+  "triggers": [
+    {
+      "key": "catch",
+      "name": "Catch hook",
+      "description": "Runs whenever a request hits this workflow's webhook URL.",
+      "kind": "webhook",
+      "inputs": [],
+      "sample": {
+        "method": "POST",
+        "body": { "name": "Ada Lovelace", "email": "ada@example.com" },
+        "query": {},
+        "headers": { "content-type": "application/json" },
+        "receivedAt": "2026-12-16T09:00:00.000Z"
+      }
+    },
+    {
+      "key": "catch_signed",
+      "name": "Catch signed hook",
+      "description": "Like Catch hook, but rejects requests without a valid HMAC-SHA256 signature.",
+      "kind": "webhook",
+      "verify": { "type": "hmacSha256", "header": "x-signature-256", "secretField": "signingSecret", "prefix": "sha256=" },
+      "dedupeKey": "body.id",
+      "inputs": [
+        {
+          "key": "signingSecret",
+          "label": "Signing secret",
+          "type": "string",
+          "required": true,
+          "mappable": false,
+          "helpText": "Shared secret the sender uses to sign the raw request body."
+        }
+      ],
+      "sample": {
+        "method": "POST",
+        "body": { "id": "evt_123", "type": "order.created", "data": { "total": 42 } },
+        "query": {},
+        "headers": { "content-type": "application/json" },
+        "receivedAt": "2026-12-16T09:00:00.000Z"
+      }
+    }
+  ],
+  "actions": []
+}

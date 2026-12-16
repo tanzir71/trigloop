@@ -1,0 +1,301 @@
+{
+  "manifestVersion": 1,
+  "id": "mockcrm",
+  "name": "MockCRM",
+  "description": "Fake CRM served by apps/mock-service. Used by tests and the demo; exercises apiKey auth, polling, dynamic options and declarative HTTP.",
+  "version": "1.0.0",
+  "category": "crm",
+  "icon": "lucide:contact",
+  "brandColor": "#7C3AED",
+  "baseUrl": "{{connection.baseUrl}}",
+  "auth": {
+    "type": "apiKey",
+    "label": "MockCRM API key",
+    "fields": [
+      {
+        "key": "baseUrl",
+        "label": "Base URL",
+        "type": "string",
+        "required": true,
+        "default": "http://localhost:4100",
+        "mappable": false,
+        "validation": {
+          "pattern": "^https?://",
+          "patternMessage": "Must start with http:// or https://"
+        }
+      },
+      {
+        "key": "apiKey",
+        "label": "API key",
+        "type": "string",
+        "required": true,
+        "secret": true,
+        "mappable": false,
+        "helpText": "Use `test-key` with the bundled mock service."
+      }
+    ],
+    "apply": {
+      "headers": {
+        "X-Api-Key": "{{connection.apiKey}}"
+      }
+    },
+    "test": {
+      "method": "GET",
+      "url": "/me",
+      "expect": [
+        {
+          "path": "body.ok",
+          "op": "isTrue",
+          "message": "MockCRM rejected the API key"
+        }
+      ]
+    }
+  },
+  "triggers": [
+    {
+      "key": "new_contact",
+      "name": "New contact",
+      "description": "Fires for each contact created since the last check.",
+      "kind": "polling",
+      "intervalSeconds": 60,
+      "operation": {
+        "method": "GET",
+        "url": "/contacts",
+        "query": {
+          "since": "{{cursor.value}}",
+          "limit": "50"
+        },
+        "paginate": {
+          "type": "cursor",
+          "cursorPath": "body.nextCursor",
+          "param": "cursor",
+          "itemsPath": "items",
+          "maxPages": 10
+        }
+      },
+      "dedupeKey": "id",
+      "order": "newestFirst",
+      "inputs": [],
+      "sample": {
+        "id": "c_001",
+        "name": "Ada Lovelace",
+        "email": "ada@example.com",
+        "ownerId": "o_1",
+        "createdAt": "2026-12-16T09:00:00.000Z"
+      },
+      "dedupe": {
+        "strategy": "timestamp",
+        "path": "createdAt"
+      },
+      "cursor": {
+        "path": "createdAt",
+        "aggregate": "max"
+      },
+      "firstRun": "emitNone"
+    },
+    {
+      "key": "contact_created",
+      "name": "Contact created (instant)",
+      "description": "Fires instantly when a contact is created. Trigloop registers the webhook with MockCRM when the workflow is turned on.",
+      "kind": "webhook",
+      "inputs": [],
+      "verify": {
+        "type": "hmacSha256",
+        "header": "x-mock-signature",
+        "secretField": "$subscription",
+        "prefix": "sha256="
+      },
+      "dedupeKey": "body.id",
+      "subscribe": {
+        "create": {
+          "method": "POST",
+          "url": "/webhooks",
+          "body": {
+            "type": "json",
+            "value": {
+              "url": "{{webhook.url}}",
+              "secret": "{{webhook.secret}}",
+              "events": [
+                "contact.created"
+              ]
+            }
+          },
+          "successStatus": [
+            200,
+            201
+          ]
+        },
+        "delete": {
+          "method": "DELETE",
+          "url": "/webhooks/{{webhook.externalId}}",
+          "successStatus": [
+            200,
+            204,
+            404
+          ]
+        },
+        "check": {
+          "method": "GET",
+          "url": "/webhooks/{{webhook.externalId}}"
+        },
+        "idPath": "id",
+        "generateSecret": true
+      },
+      "sample": {
+        "body": {
+          "id": "c_003",
+          "name": "Katherine Johnson",
+          "email": "katherine@example.com",
+          "createdAt": "2026-12-16T09:02:00.000Z"
+        }
+      }
+    }
+  ],
+  "actions": [
+    {
+      "key": "create_contact",
+      "name": "Create contact",
+      "description": "Creates a contact and returns it.",
+      "kind": "http",
+      "inputs": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "string",
+          "required": true,
+          "validation": {
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "patternMessage": "Must be an email address"
+          }
+        },
+        {
+          "key": "ownerId",
+          "label": "Owner",
+          "type": "select",
+          "dynamicOptions": {
+            "operation": "list_owners",
+            "itemsPath": "items",
+            "valuePath": "id",
+            "labelPath": "name",
+            "searchable": true,
+            "nextCursorPath": "nextCursor"
+          }
+        },
+        {
+          "key": "tags",
+          "label": "Tags",
+          "type": "list",
+          "fields": [
+            {
+              "key": "tag",
+              "label": "Tag",
+              "type": "string",
+              "required": true
+            }
+          ]
+        }
+      ],
+      "operation": {
+        "method": "POST",
+        "url": "/contacts",
+        "body": {
+          "type": "json",
+          "value": {
+            "name": "{{inputs.name}}",
+            "email": "{{inputs.email}}",
+            "ownerId": "{{inputs.ownerId}}",
+            "tags": "{{inputs.tags}}"
+          }
+        },
+        "successStatus": [
+          200,
+          201
+        ],
+        "idempotencyKeyHeader": "Idempotency-Key"
+      },
+      "sample": {
+        "id": "c_002",
+        "name": "Grace Hopper",
+        "email": "grace@example.com",
+        "ownerId": "o_1",
+        "tags": [],
+        "createdAt": "2026-12-16T09:01:00.000Z"
+      },
+      "agent": {
+        "classification": "write",
+        "idempotent": true,
+        "description": "Creates a CRM contact. Safe to retry: the engine sends an Idempotency-Key."
+      }
+    },
+    {
+      "key": "list_owners",
+      "name": "List owners",
+      "description": "Helper for the Owner dropdown.",
+      "hidden": true,
+      "kind": "http",
+      "inputs": [],
+      "operation": {
+        "method": "GET",
+        "url": "/owners",
+        "query": {
+          "q": "{{options.search}}",
+          "cursor": "{{options.cursor}}"
+        }
+      },
+      "sample": {
+        "items": [
+          {
+            "id": "o_1",
+            "name": "Sam Rivera"
+          }
+        ],
+        "nextCursor": ""
+      },
+      "agent": {
+        "classification": "read",
+        "idempotent": true
+      }
+    },
+    {
+      "key": "delete_contact",
+      "name": "Delete contact",
+      "description": "Permanently deletes a contact.",
+      "kind": "http",
+      "inputs": [
+        {
+          "key": "contactId",
+          "label": "Contact",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "operation": {
+        "method": "DELETE",
+        "url": "/contacts/{{inputs.contactId}}",
+        "successStatus": [
+          200,
+          204
+        ]
+      },
+      "agent": {
+        "classification": "destructive",
+        "idempotent": true
+      },
+      "sample": {
+        "deleted": true
+      }
+    }
+  ],
+  "rateLimit": {
+    "requestsPerMinute": 600
+  },
+  "provenance": {
+    "source": "handwritten"
+  }
+}

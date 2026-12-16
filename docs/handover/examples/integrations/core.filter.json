@@ -1,0 +1,40 @@
+{
+  "manifestVersion": 1,
+  "id": "core.filter",
+  "name": "Filter",
+  "description": "Only continue when conditions are met.",
+  "version": "1.0.0",
+  "category": "core",
+  "icon": "lucide:filter",
+  "auth": {
+    "type": "none"
+  },
+  "triggers": [],
+  "actions": [
+    {
+      "key": "only_continue_if",
+      "name": "Only continue if…",
+      "description": "Stops the run (status: filtered) when the condition is false.",
+      "kind": "builtin",
+      "builtin": "filter",
+      "inputs": [
+        {
+          "key": "condition",
+          "label": "Conditions",
+          "type": "condition",
+          "required": true,
+          "default": {
+            "all": []
+          }
+        }
+      ],
+      "sample": {
+        "passed": true
+      },
+      "agent": {
+        "classification": "read",
+        "idempotent": true
+      }
+    }
+  ]
+}

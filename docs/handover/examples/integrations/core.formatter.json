@@ -1,0 +1,134 @@
+{
+  "manifestVersion": 1,
+  "id": "core.formatter",
+  "name": "Formatter",
+  "description": "Transform text, numbers, dates and JSON.",
+  "version": "1.0.0",
+  "category": "core",
+  "icon": "lucide:wand-2",
+  "auth": {
+    "type": "none"
+  },
+  "triggers": [],
+  "actions": [
+    {
+      "key": "transform",
+      "name": "Transform",
+      "description": "Apply one transform to a value.",
+      "kind": "builtin",
+      "builtin": "formatter",
+      "inputs": [
+        {
+          "key": "transform",
+          "label": "Transform",
+          "type": "select",
+          "required": true,
+          "mappable": false,
+          "options": [
+            {
+              "value": "text.upper",
+              "label": "Text: uppercase"
+            },
+            {
+              "value": "text.lower",
+              "label": "Text: lowercase"
+            },
+            {
+              "value": "text.trim",
+              "label": "Text: trim whitespace"
+            },
+            {
+              "value": "text.replace",
+              "label": "Text: find and replace"
+            },
+            {
+              "value": "text.split",
+              "label": "Text: split into list"
+            },
+            {
+              "value": "number.format",
+              "label": "Number: format"
+            },
+            {
+              "value": "date.format",
+              "label": "Date: format"
+            },
+            {
+              "value": "json.parse",
+              "label": "JSON: parse string"
+            },
+            {
+              "value": "json.stringify",
+              "label": "JSON: to string"
+            }
+          ]
+        },
+        {
+          "key": "value",
+          "label": "Input value",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "find",
+          "label": "Find",
+          "type": "string",
+          "required": true,
+          "visibleWhen": {
+            "field": "transform",
+            "op": "eq",
+            "value": "text.replace"
+          }
+        },
+        {
+          "key": "replaceWith",
+          "label": "Replace with",
+          "type": "string",
+          "visibleWhen": {
+            "field": "transform",
+            "op": "eq",
+            "value": "text.replace"
+          }
+        },
+        {
+          "key": "separator",
+          "label": "Separator",
+          "type": "string",
+          "default": ",",
+          "visibleWhen": {
+            "field": "transform",
+            "op": "eq",
+            "value": "text.split"
+          }
+        },
+        {
+          "key": "format",
+          "label": "Format",
+          "type": "string",
+          "placeholder": "YYYY-MM-DD",
+          "visibleWhen": {
+            "any": [
+              {
+                "field": "transform",
+                "op": "eq",
+                "value": "date.format"
+              },
+              {
+                "field": "transform",
+                "op": "eq",
+                "value": "number.format"
+              }
+            ]
+          }
+        }
+      ],
+      "sample": {
+        "value": "ADA LOVELACE"
+      },
+      "agent": {
+        "classification": "read",
+        "idempotent": true
+      }
+    }
+  ]
+}

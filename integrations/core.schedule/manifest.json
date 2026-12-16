@@ -1,0 +1,39 @@
+{
+  "manifestVersion": 1,
+  "id": "core.schedule",
+  "name": "Schedule",
+  "description": "Start a workflow on a recurring schedule.",
+  "version": "1.0.0",
+  "category": "core",
+  "icon": "lucide:clock",
+  "auth": { "type": "none" },
+  "triggers": [
+    {
+      "key": "cron",
+      "name": "Every interval",
+      "description": "Runs on a cron schedule.",
+      "kind": "schedule",
+      "inputs": [
+        {
+          "key": "cron",
+          "label": "Schedule",
+          "type": "cron",
+          "required": true,
+          "default": "0 9 * * 1-5",
+          "mappable": false,
+          "helpText": "Standard 5-field cron, e.g. `0 9 * * 1-5` for weekdays at 09:00."
+        },
+        {
+          "key": "timezone",
+          "label": "Time zone",
+          "type": "string",
+          "default": "UTC",
+          "mappable": false,
+          "placeholder": "Europe/London"
+        }
+      ],
+      "sample": { "firedAt": "2026-12-16T09:00:00.000Z", "scheduledFor": "2026-12-16T09:00:00.000Z" }
+    }
+  ],
+  "actions": []
+}
