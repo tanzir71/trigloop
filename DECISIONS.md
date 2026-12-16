@@ -27,3 +27,11 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - JSON Schema uses native properties for interoperability and `x-trigloop-field` for lossless round trips. Reference expansion is limited to FieldSpec locations so examples and output schemas can contain literal references.
 - The class and instance both expose `loadFromDir`. Invalid directories fail development and test loads. Production skips them.
 - Contract impact is limited to the documented extension keyword.
+
+## #4: Publish the landing page first (2026-12-16, M11 preview)
+
+- The owner moved the homepage ahead of M2–M10 and requested direct GitHub Pages publishing without PRs or Actions. The repository CI workflow was disabled and removed. Run all checks locally and use branch publishing with a .nojekyll file. GitHub manages its own Pages deployment internally.
+- Render React on the server through Astro and use a small script for clipboard and navigation interactions. The homepage requires no React hydration. Source art comes from the supplied Figma file. The social card is a static export of the rendered hero.
+- The read-only form preview starts the schema renderer. The remaining M2–M3 work will supply its editable form controls. Supporting pages distinguish planned installation commands from available releases.
+- Reviewed the project licence files and clarified commercial embedding and AGPL source sharing. No licence pledge was made.
+- The full M11 tag remains reserved for the completed site and agent interface.

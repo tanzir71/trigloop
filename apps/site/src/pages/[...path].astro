@@ -1,0 +1,23 @@
+---
+import {marked} from 'marked'
+import Layout from '../Layout.astro'
+import {spec,agentSpec} from '../catalog'
+import {url,repo} from '../site.mjs'
+import {pages} from '../pages-data'
+export function getStaticPaths(){
+ return Object.entries(pages).map(([path,[title,copy]])=>({params:{path},props:{title,copy}}))
+}
+const {title,copy}=Astro.props
+const path=Astro.params.path
+const text=path==='docs/manifest-spec'?spec.slice(spec.indexOf('\n')):path==='agents'?agentSpec:copy
+const html=await marked.parse(text)
+---
+<Layout title={title+' | Trigloop'} description={copy.split('\n')[0]}>
+{path==='agents'&&<div class="ink subhero"><div class="wrap"><h1>{title}</h1><p>{copy}</p></div></div>}
+<div class="docs wrap">
+<aside><strong>Get started</strong><a href={url('docs/')}>Quickstart</a><a href={url('docs/self-hosting/')}>Self-host with Docker</a><strong>Integrations</strong><a href={url('integrations/')}>Directory</a><a href={url('docs/manifest-spec/')}>Manifest spec</a><a href={url('schema/manifest-v1.json')}>JSON Schema</a><strong>Agents</strong><a href={url('agents/')}>MCP tools</a><a href={url('llms.txt')}>llms.txt</a></aside>
+<article class="prose" id="tools"><a href={url('docs/')}>Documentation</a>
+{path!=='agents'?<h1>{title}</h1>:<h2>MCP tools reference</h2>}
+{path==='docs/manifest-spec'&&<p><a href={url('schema/manifest-v1.json')}>Schema v1</a> · <a href={repo+'/edit/main/docs/handover/03-integration-manifest.md'}>Edit on GitHub</a></p>}
+<div set:html={html}/></article>
+</div></Layout>

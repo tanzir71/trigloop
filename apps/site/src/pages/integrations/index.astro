@@ -1,0 +1,40 @@
+---
+import Layout from '../../Layout.astro'
+import {integrations} from '../../catalog'
+import {url} from '../../site.mjs'
+import {SearchInput,Button} from '@trigloop/ui'
+import {Art} from '../../Frame'
+const categories=['all',...new Set(integrations.map(m=>m.category))]
+const desc="Every integration is a JSON manifest. Use the built-ins, or have your AI agent write a new one from an API's docs in minutes."
+const prompt="Write a Trigloop manifest for the Acme API from its OpenAPI spec, validate it, and install it."
+---
+<Layout title="Integrations | Trigloop" description={desc}>
+<div class="ink subhero"><div class="wrap"><h1>Integrations</h1><p>{desc}</p><SearchInput aria-label="Search integrations" placeholder="Search integrations"/></div></div>
+<div class="wrap directory">
+<div class="filters">{categories.map(c=><Button variant="secondary" data-category={c} aria-pressed={c==='all'}>{c} · {integrations.filter(m=>c==='all'||m.category===c).length}</Button>)}</div>
+<div class="catalog">{integrations.map(m=><a class="tl-card" href={url('integrations/'+m.id+'/')} data-kind={m.category}>
+<div><span class="tile"><Art name={m.triggers.length?'zap':'link'} size={20}/></span><small>{m.category}</small></div>
+<h2>{m.name}</h2><p>{m.description}</p><small>{m.triggers.filter(o=>!o.hidden).length} triggers · {m.actions.filter(o=>!o.hidden).length} actions</small></a>)}
+<a class="tl-card" href={url('docs/manifest-spec/')}><h2>+ Add your own</h2><p>Describe an HTTP API in one JSON file.</p>Read the manifest spec →</a></div>
+<p id="no-match" hidden>No integrations match your search.</p>
+<div class="ink band"><h2>Missing an integration?</h2><code>{prompt}</code><Button variant="inverse" data-copy={prompt}>Copy prompt</Button></div>
+</div></Layout>
+<script>
+ const input=document.querySelector<HTMLInputElement>('input[type=search]')!
+ const buttons=document.querySelectorAll<HTMLButtonElement>('[data-category]')
+ let active='all'
+ function filter(){
+  let found=0
+  document.querySelectorAll<HTMLElement>('[data-kind]').forEach(card=>{
+   card.hidden=(active!=='all'&&active!==card.dataset.kind)||!card.textContent?.toLowerCase().includes(input.value.toLowerCase().trim())
+   if(!card.hidden)found++
+  })
+  document.getElementById('no-match')!.hidden=found>0
+ }
+ input.oninput=filter
+ buttons.forEach(b=>b.onclick=()=>{
+  active=b.dataset.category!
+  buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===b)))
+  filter()
+ })
+</script>

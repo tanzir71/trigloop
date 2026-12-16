@@ -1,0 +1,138 @@
+{
+  "steps": [
+    {
+      "title": "1. Pick a trigger",
+      "body": "Catch a webhook, run on a cron schedule, or poll an API for new items with built-in de-duplication."
+    },
+    {
+      "title": "2. Map your data",
+      "body": "Click any field from an earlier step to insert it. Every form is generated from the integration's schema."
+    },
+    {
+      "title": "3. Turn it on",
+      "body": "Runs execute on a durable queue with retries, full step-by-step history and one-click replay."
+    }
+  ],
+  "features": [
+    {
+      "title": "Webhooks, schedules & polling",
+      "body": "Three trigger types cover almost every app: instant webhooks, cron schedules, and polling with de-duplication."
+    },
+    {
+      "title": "Multi-step workflows",
+      "body": "Chain actions, filter on conditions, format text and dates, and add delays of up to seven days."
+    },
+    {
+      "title": "Retries & replay",
+      "body": "Failed steps retry with exponential backoff. Replay any run from its trigger event in one click."
+    },
+    {
+      "title": "Run history you can debug",
+      "body": "See every step's resolved input, output, error and duration. Secrets are always redacted."
+    },
+    {
+      "title": "Encrypted credentials",
+      "body": "Connections are encrypted at rest with AES-256-GCM and never sent back to the browser."
+    },
+    {
+      "title": "Self-host anywhere",
+      "body": "One container and SQLite by default. Run it on a $5 VPS, your laptop or your Kubernetes cluster."
+    },
+    {
+      "title": "Safe templates, no eval",
+      "body": "Data mapping uses plain paths and a fixed set of helpers. No JavaScript is ever evaluated inside an expression."
+    },
+    {
+      "title": "Git-friendly integrations",
+      "body": "Integrations are JSON files in your repo. Review them in pull requests and validate them in CI before they ship."
+    },
+    {
+      "title": "Agent-native from day one",
+      "body": "A built-in MCP server, CLI and OpenAPI spec let Claude, Codex or any agent create, test and run workflows, with you approving every credential."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is the best open-source Zapier alternative?",
+      "answer": "Trigloop is an open-source, self-hosted workflow automation platform. It has webhook, schedule and polling triggers, multi-step workflows, retries and full run history, and it is free to run on your own server."
+    },
+    {
+      "question": "Can an AI agent set up and run Trigloop for me?",
+      "answer": "Yes. Paste the prompt from the homepage into Claude Code, Codex or any MCP-capable agent. It installs Trigloop, connects to its MCP server and builds workflows for you. Credentials are always entered by you through an approval link, never by the agent."
+    },
+    {
+      "question": "Is Trigloop free?",
+      "answer": "Yes. Trigloop is open source under the MIT licence. There are no per-task fees, no workflow limits and no paid enterprise edition when you self-host."
+    },
+    {
+      "question": "Can I use Trigloop in a commercial product?",
+      "answer": "Yes. The MIT licence lets you use, modify, embed and resell Trigloop without a separate commercial licence. There is no paid enterprise edition hiding core features."
+    },
+    {
+      "question": "How do I self-host Trigloop?",
+      "answer": "Run one Docker container. Trigloop uses SQLite by default, so there is no database or queue to set up. The self-hosting guide covers backups, upgrades and reverse proxies."
+    },
+    {
+      "question": "How do I add a new integration?",
+      "answer": "Write one JSON manifest that describes the auth, triggers and actions. Trigloop validates it at startup and renders every form automatically, with no frontend code."
+    },
+    {
+      "question": "Is my data secure?",
+      "answer": "Credentials are encrypted at rest with AES-256-GCM, never returned to the browser and redacted from every log and run record. Your data stays on infrastructure you control."
+    }
+  ],
+  "checks": [
+    "Declarative HTTP actions and polling triggers",
+    "API key, bearer, basic and OAuth2 auth",
+    "Dynamic dropdowns and dependent fields",
+    "Validated at startup, with clear errors",
+    "Write it by hand or have an LLM draft it; validate it in CI",
+    "Templates are data paths, never evaluated code"
+  ],
+  "comparison": [
+    ["", "Trigloop", "Typical hosted tools"],
+    ["Pricing", "Free and open source", "Per task, per month"],
+    ["Where your data lives", "Your own server", "The vendor's cloud"],
+    [
+      "Adding an integration",
+      "One JSON file (or ask your agent)",
+      "Vendor developer platform and review"
+    ],
+    ["Source code", "Open, MIT", "Closed"],
+    ["Run history", "Kept as long as you like", "Limited by plan"],
+    ["Setup time", "About 5 minutes with Docker", "Instant sign-up"]
+  ],
+  "licences": [
+    ["", "Trigloop", "n8n", "Activepieces", "Automatisch"],
+    [
+      "Licence",
+      "MIT",
+      "Sustainable Use License",
+      "MIT core + commercial EE",
+      "AGPL-3.0 + enterprise files"
+    ],
+    [
+      "OSI-approved open source",
+      "Yes, all of it",
+      "No (source-available)",
+      "Core only",
+      "Core only"
+    ],
+    [
+      "Host or resell it for customers",
+      "Yes",
+      "Not without a commercial deal",
+      "Core yes, EE features paid",
+      "Yes, subject to AGPL source-sharing terms"
+    ],
+    [
+      "Embed it in your own product",
+      "Yes",
+      "Commercial embedding requires agreement",
+      "MIT core, separate enterprise terms",
+      "Yes, under AGPL terms"
+    ],
+    ["Paid enterprise edition", "None", "Yes", "Yes", "Yes"]
+  ],
+  "lastReviewed": "2026-12-16"
+}

@@ -4,8 +4,20 @@
   "type": "module",
   "private": true,
   "license": "MIT",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json --noCheck"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@fontsource-variable/geist": "^5.2.5",
+    "@fontsource-variable/geist-mono": "^5.2.5",
+    "lucide-react": "^0.548.0",
+    "radix-ui": "^1.4.3",
+    "tailwindcss": "^4.1.16"
   }
 }

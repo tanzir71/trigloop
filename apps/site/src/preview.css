@@ -1,0 +1,235 @@
+.window {
+  width: min(100%, 1200px);
+  background: var(--bg);
+  border-radius: 24px 24px 0 0;
+  box-shadow:
+    0 0 0 6px rgb(255 255 255/0.12),
+    var(--shadow-lifted);
+  text-align: left;
+  color: var(--text);
+  overflow: hidden;
+}
+.bar,
+.bar > div,
+.editor aside > div,
+.canvas-head,
+.canvas-head span,
+.drawer-head,
+.add-step,
+.drawer-btns,
+.preview-tabs,
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bar {
+  height: 43px;
+  justify-content: center;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  font: 400 12px/18px var(--font-mono);
+  color: var(--text-muted);
+}
+.bar > div {
+  position: absolute;
+  left: 16px;
+}
+.editor {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr) 380px;
+  min-height: 660px;
+}
+.editor aside {
+  background: var(--surface-2);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+}
+.editor .tl-logo {
+  font-size: 17px;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.editor aside > div {
+  gap: 12px;
+  border-radius: 6px;
+  padding: 8px;
+  margin-block: 4px;
+  color: var(--text-muted);
+  font: 500 15px/20px var(--font-sans);
+}
+.editor aside > div:first-of-type {
+  background: var(--highlight);
+  color: var(--link);
+}
+.canvas {
+  padding: 28px 40px;
+}
+.canvas-head,
+.drawer-head {
+  font: 500 18px/26px var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.canvas-head {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.editor small,
+.canvas-head span {
+  font: 500 13px/18px var(--font-sans);
+  letter-spacing: 0;
+}
+.canvas-head small,
+.drawer-head small {
+  display: block;
+  margin-top: 2px;
+}
+.editor .tl-stepper {
+  max-width: 400px;
+  margin: auto;
+}
+.editor .tl-step:nth-child(4) {
+  border: 2px solid var(--accent);
+  padding: 11px 15px;
+}
+.tile {
+  background: var(--accent);
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.tile.zap,
+.tile.clock {
+  background: var(--color-cat-trigger);
+}
+.tile.filter {
+  background: var(--color-cat-logic);
+}
+.tile.type {
+  background: var(--color-cat-data);
+}
+.tile.link,
+.tile.globe {
+  background: var(--color-cat-http);
+}
+.tile.braces {
+  background: var(--color-ink);
+}
+.add-step {
+  padding: 8px 14px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: 99px;
+  background: white;
+  font: 500 13px/18px var(--font-sans);
+}
+.preview-drawer {
+  padding: 24px;
+  background: white;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.drawer-head {
+  gap: 12px;
+}
+.drawer-head .tile {
+  width: 36px;
+  height: 36px;
+}
+.preview-tabs {
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font: 500 15px/20px var(--font-sans);
+  align-items: start;
+}
+.preview-tabs span {
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--accent);
+  color: var(--accent);
+}
+.callout {
+  font: 500 13px/18px var(--font-sans);
+  gap: 10px;
+  align-items: start;
+  border-radius: 10px;
+  background: var(--highlight);
+  padding: 10px 12px;
+  color: var(--link);
+}
+.callout img {
+  flex: none;
+}
+@media (max-width: 1279px) {
+  .editor {
+    grid-template-columns: 1fr 350px;
+  }
+  .editor aside {
+    display: none;
+  }
+  .canvas {
+    padding: 24px;
+  }
+  .tl-step {
+    padding: 12px;
+    gap: 8px;
+  }
+  .tl-step strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .editor {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .preview-drawer {
+    display: none;
+  }
+  .canvas-head {
+    max-width: 460px;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 560px) {
+  .canvas {
+    padding: 20px 12px 32px;
+  }
+  .bar {
+    font-size: 10px;
+  }
+  .bar > div {
+    display: none;
+  }
+  .tl-step strong {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .tl-step > .tile {
+    width: 30px;
+    height: 30px;
+  }
+  .tl-step .tl-status {
+    padding: 4px 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .tl-step .tl-status img {
+    display: none;
+  }
+  .canvas-head {
+    font-size: 16px;
+  }
+  .canvas-head small {
+    font-size: 12px;
+  }
+  .editor .tl-step:nth-child(4) {
+    padding: 11px;
+  }
+}

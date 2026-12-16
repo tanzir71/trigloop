@@ -1,0 +1,25 @@
+---
+import Layout from '../Layout.astro'
+import {Home} from '../Home'
+import { codeToHtml } from 'shiki'
+const code=await codeToHtml(`{
+  "id": "acme.crm",
+  "name": "Acme CRM",
+  "auth": { "type": "apiKey", "fields": [ … ] },
+  "actions": [{
+    "key": "create_contact",
+    "name": "Create contact",
+    "kind": "http",
+    "inputs": [
+      { "key": "name", "type": "string", "required": true },
+      { "key": "email", "type": "string", "required": true },
+      { "key": "ownerId", "type": "select",
+        "dynamicOptions": { "operation": "list_owners" } }
+    ],
+    "operation": { "method": "POST", "url": "/contacts" }
+  }]
+}`,{lang:'json',theme:'github-dark',colorReplacements:{'#9ecbff':'#86EFC4','#79b8ff':'#B4A9FF','#e1e4e8':'#A1A1AA','#24292e':'#131318'}})
+---
+<Layout home title="Trigloop: Open-Source, MIT-Licensed Zapier Alternative You Can Self-Host" description="Trigloop is a free, MIT-licensed Zapier alternative. Self-host workflow automation, add integrations as JSON, and let your AI agent build and run workflows over MCP.">
+  <Home code={code}/>
+</Layout>

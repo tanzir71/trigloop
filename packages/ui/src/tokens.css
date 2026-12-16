@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+@import './components.css';
+
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')
+    format('woff2');
+}
+@theme static {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', monospace;
+  --color-bg: #fafafa;
+  --color-surface: #fff;
+  --color-surface-2: #f4f4f5;
+  --color-border: #e4e4e7;
+  --color-text: #09090b;
+  --color-text-muted: #52525b;
+  --color-accent: #5b45f0;
+  --color-accent-hover: #4a35d9;
+  --color-accent-soft: #f1effe;
+  --color-accent-contrast: #fff;
+  --color-ink: #09090b;
+  --color-ink-2: #131318;
+  --color-ink-border: #26262e;
+  --color-ink-text: #fafafa;
+  --color-ink-muted: #a1a1aa;
+  --color-code-key: #b4a9ff;
+  --color-code-string: #86efc4;
+  --color-code-punct: #71717a;
+  --color-success: #0e9f6e;
+  --color-success-soft: #e6f6ef;
+  --color-warning: #d97706;
+  --color-warning-soft: #fdf3e3;
+  --color-danger: #dc2626;
+  --color-cat-trigger: #f59e0b;
+  --color-cat-logic: #8b5cf6;
+  --color-cat-data: #0ea5e9;
+  --color-cat-http: #10b981;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --shadow-card: 0 1px 2px rgb(9 9 11 / 0.06), 0 8px 24px -4px rgb(9 9 11 / 0.06);
+  --shadow-lifted: 0 24px 64px -12px rgb(9 9 11 / 0.18);
+}
+:root {
+  color-scheme: light;
+  --bg: var(--color-bg);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-2);
+  --text: var(--color-text);
+  --text-muted: var(--color-text-muted);
+  --border: var(--color-border);
+  --accent: var(--color-accent);
+  --accent-contrast: var(--color-accent-contrast);
+  --focus-ring: var(--color-accent);
+  --success: var(--color-success);
+  --danger: var(--color-danger);
+  --warning: var(--color-warning);
+  --link: var(--accent);
+  --highlight: var(--color-accent-soft);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: var(--color-ink);
+  --surface: var(--color-ink-2);
+  --surface-2: var(--color-ink-border);
+  --text: var(--color-ink-text);
+  --text-muted: var(--color-ink-muted);
+  --border: #363640;
+  --link: var(--color-code-key);
+  --highlight: #282341;
+  --danger: #fca5a5;
+  --focus-ring: var(--link);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: var(--color-ink);
+    --surface: var(--color-ink-2);
+    --surface-2: var(--color-ink-border);
+    --text: var(--color-ink-text);
+    --text-muted: var(--color-ink-muted);
+    --border: #363640;
+    --link: var(--color-code-key);
+    --highlight: #282341;
+    --danger: #fca5a5;
+    --focus-ring: var(--link);
+  }
+}
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 400 15px/1.55 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 550;
+  }
+  a {
+    color: var(--link);
+    text-underline-offset: 0.18em;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  small {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  pre,
+  code {
+    font-family: var(--font-mono);
+  }
+}

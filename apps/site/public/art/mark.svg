@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Mark" clip-path="url(#clip0_0_12)">
+<path id="Vector" d="M23 0H9C4.02944 0 0 4.02944 0 9V23C0 27.9706 4.02944 32 9 32H23C27.9706 32 32 27.9706 32 23V9C32 4.02944 27.9706 0 23 0Z" fill="#5B45F0"/>
+<path id="Vector_2" d="M9 10.5H16.5L23 21.5H16L9 10.5Z" stroke-width="2.2" stroke-linecap="round" stroke="white"/>
+<path id="Vector_3" d="M9 13.1C10.4359 13.1 11.6 11.9359 11.6 10.5C11.6 9.06406 10.4359 7.9 9 7.9C7.56406 7.9 6.4 9.06406 6.4 10.5C6.4 11.9359 7.56406 13.1 9 13.1Z" fill="white"/>
+<path id="Vector_4" d="M16.5 13.1C17.9359 13.1 19.1 11.9359 19.1 10.5C19.1 9.06406 17.9359 7.9 16.5 7.9C15.0641 7.9 13.9 9.06406 13.9 10.5C13.9 11.9359 15.0641 13.1 16.5 13.1Z" fill="#D4CCFF"/>
+<path id="Vector_5" d="M16 24.1C17.4359 24.1 18.6 22.9359 18.6 21.5C18.6 20.0641 17.4359 18.9 16 18.9C14.5641 18.9 13.4 20.0641 13.4 21.5C13.4 22.9359 14.5641 24.1 16 24.1Z" fill="#D4CCFF"/>
+<path id="Vector_6" d="M23 24.1C24.4359 24.1 25.6 22.9359 25.6 21.5C25.6 20.0641 24.4359 18.9 23 18.9C21.5641 18.9 20.4 20.0641 20.4 21.5C20.4 22.9359 21.5641 24.1 23 24.1Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_0_12">
+<rect width="32" height="32" fill="white"/>
+</clipPath>
+</defs>
+</svg>

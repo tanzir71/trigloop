@@ -48,3 +48,10 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 - Tests — 74 passing, including 33 invalid manifests. Full local gate passed.
 - Decisions — See DECISIONS #3.
 - Known gaps — None for this milestone.
+
+### Landing page first — M11 preview (2026-12-16)
+
+- Direct branch publication requested by the owner. See DECISIONS #4.
+- Astro homepage, responsive workflow preview, 25 static pages including the directory, docs, agent reference and comparisons. The agent reference currently derives from the API brief.
+- Playwright checked 1440, 1024, 375 and 320 px, copy controls, menu, FAQ with and without JS, structured data, equal card heights and asset loading. Link checks cover the entire output and sitemap.
+- Product work continues at M2. The landing page describes the target MVP. The Docker image and agent tools are not released yet. Final subpage and Lighthouse checks remain for M11.

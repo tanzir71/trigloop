@@ -1,0 +1,17 @@
+---
+import Layout from '../../Layout.astro'
+import {integrations,root} from '../../catalog'
+import {readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {url} from '../../site.mjs'
+import {SchemaForm} from '@trigloop/schema-form'
+export function getStaticPaths(){return integrations.map(m=>({params:{id:m.id},props:{m}}))}
+const {m}=Astro.props
+const raw=readFileSync(join(root,'integrations',m.id,'manifest.json'),'utf8')
+---
+<Layout title={m.name+' integration | Trigloop'} description={m.description}>
+<article class="prose wrap"><a href={url('integrations/')}>← All integrations</a>
+<h1>{m.name}</h1><p>{m.description}</p><p>Authentication · {m.auth.type}</p>
+{[...m.triggers,...m.actions].filter(o=>!o.hidden).map(op=><section>
+<h2>{op.name}</h2><p>{op.description}</p><SchemaForm fields={op.inputs} value={{}} context={{mode:'config',readOnly:true}}/></section>)}
+<h2>Manifest</h2><pre><code>{raw}</code></pre></article></Layout>

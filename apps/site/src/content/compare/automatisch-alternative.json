@@ -1,0 +1,39 @@
+{
+  "slug": "automatisch-alternative",
+  "competitor": "Automatisch",
+  "source": "https://automatisch.io/",
+  "title": "Automatisch alternative | Trigloop",
+  "metaDescription": "Both projects support self-hosting. Trigloop uses an MIT licence and manifest-defined integrations. Automatisch offers a visual flow builder and a hosted option.",
+  "h1": "The MIT-licensed Automatisch alternative",
+  "intro": "Both projects support self-hosting. Trigloop uses an MIT licence and manifest-defined integrations. Automatisch offers a visual flow builder and a hosted option.",
+  "rows": [
+    ["Workflow design", "Linear steps and a run log", "No-code flows, self-hosted or managed"],
+    ["Integrations", "Editable JSON manifests", "Product-specific connectors"],
+    ["Hosting", "Self-hosted", "Self-hosted or hosted"]
+  ],
+  "whenTheyFit": [
+    "You want to choose between a cloud service and self-hosting.",
+    "Your team already uses its available connectors.",
+    "You prefer the AGPL for modifications to the community core."
+  ],
+  "switching": [
+    "Keep the existing trigger active while testing Trigloop with sample events.",
+    "Rebuild the workflow one step at a time and compare the outputs.",
+    "Disable the old trigger, switch the event source and check the new run log."
+  ],
+  "faqs": [
+    {
+      "question": "Is Trigloop a drop-in replacement?",
+      "answer": "No. Start with a single trigger and a short sequence of actions. Check each required integration before you move."
+    },
+    {
+      "question": "Can I import Automatisch workflows?",
+      "answer": "There is no automatic importer. Recreate each operation using the manifest reference and test it with sample data."
+    },
+    {
+      "question": "Why MIT?",
+      "answer": "You can use and adapt Trigloop for commercial projects while retaining the copyright and licence notices."
+    }
+  ],
+  "lastReviewed": "2026-12-16"
+}
