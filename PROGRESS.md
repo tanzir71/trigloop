@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current milestone: **M11**. Last green tag: **m10**
+Current milestone: **M11 complete**. Last green tag: **m11**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
@@ -14,8 +14,8 @@ Current milestone: **M11**. Last green tag: **m10**
 | M7 Generic web app | ✅ | m7 | [1695cc7](https://github.com/tanzir71/trigloop/commit/m7) | 2026-12-16 |
 | M8 Accounts and OAuth2 | ✅ | m8 | [57ae3b6](https://github.com/tanzir71/trigloop/commit/m8) | 2026-12-16 |
 | M9 Hardening, E2E, extensibility proof | ✅ | m9 | [73a243f](https://github.com/tanzir71/trigloop/commit/m9) | 2026-12-16 |
-| M10 Agent interface (MCP, CLI, approvals) | ✅ | m10 | [m10](https://github.com/tanzir71/trigloop/commit/m10) | 2026-12-16 |
-| M11 Site, subpages and GitHub Pages | ⬜ | | | |
+| M10 Agent interface (MCP, CLI, approvals) | ✅ | m10 | [4a15056](https://github.com/tanzir71/trigloop/commit/m10) | 2026-12-16 |
+| M11 Site, subpages and GitHub Pages | ✅ | m11 | [m11](https://github.com/tanzir71/trigloop/commit/m11) | 2026-12-16 |
 
 Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
@@ -122,8 +122,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M10 — typed API client, MCP tools, CLI and human approvals (2026-12-16)
 
-- Tag [m10](https://github.com/tanzir71/trigloop/commit/m10)
+- Tag [4a15056](https://github.com/tanzir71/trigloop/commit/m10)
 - Added scoped token and audit screens, version-bound approvals, approved integration installs, action tools, MCP resources and prompts, HTTP and stdio transports, and the generated client. Development approval links open the Vite app.
 - Tests — 154 passing tests including API parity, scope enforcement and redaction, plus all four production Playwright tests including the SDK and CLI. Full local gate passed.
 - Decisions — See DECISIONS #13.
 - Known gaps — The MCP server and CLI run from the checkout. No packages were published to npm.
+
+### M11 — publish the verified site and stabilize Windows demo startup (2026-12-16)
+
+- Tag [m11](https://github.com/tanzir71/trigloop/commit/m11)
+- Shipped the landing page first, then completed 33 static pages, including 7 comparisons, 8 integration detail pages, 11 Markdown guides and the generated 31-tool MCP table. Pushed [988c89c](https://github.com/tanzir71/trigloop/commit/988c89c) directly to gh-pages from [9fc36ec](https://github.com/tanzir71/trigloop/commit/9fc36ec). All 33 public pages returned 200. Restarted the local demo and verified login, approval redirect and CLI workflow tests.
+- Tests — 154 unit and integration tests, 4 production E2E tests, 8 validated manifests, sitemap and link checks, live Playwright checks at 1440, 1024, 375 and 320 pixels. Local mobile Lighthouse scored 100 in all four categories with 1.51 s LCP, 0 CLS and 548 bytes of inline JavaScript. Full local gate passed.
+- Decisions — See DECISIONS #4, #14 and #15. Direct branch publishing replaces repository workflows at the owner’s request. GitHub provides its own managed Pages deployment.
+- Known gaps — The live site is static. The app and MCP server are self-hosted. Docker Desktop was unavailable for the container boot check recorded under M9.

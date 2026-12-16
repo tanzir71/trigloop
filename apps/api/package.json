@@ -7,7 +7,7 @@
   "exports": "./src/index.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json --noCheck",
-    "dev": "tsx watch src/index.ts"
+    "dev": "node --watch --import tsx src/index.ts"
   },
   "dependencies": {
     "@trigloop/db": "workspace:*",

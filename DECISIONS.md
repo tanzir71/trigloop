@@ -108,3 +108,7 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - Extend Drawer with an optional inline display mode for the server-rendered product preview. The default modal still uses the same focus trap. Reuse the read-only form and the shipped manifest.
 - Validate comparison records through the Astro content collection schema. Render maintained Markdown and the frozen manifest reference into static pages. Check for links, headings, FAQ parity, layout, keyboard navigation and mobile Lighthouse budgets locally. Use local font preloads to avoid shifting text.
 - Reviewed the project licence files and n8n documentation on exports and Git environments on 2026-12-16. Link the source material from the relevant comparisons.
+
+## #15: Windows API development watcher (2026-12-16, M11)
+
+- After installing the MCP dependencies, the tsx watch process could remain running on Windows without opening the API port. Starting the same server with Node's watch mode and the tsx import hook responded to /api/health. Use the Node watcher for the API. Production entry points and the REST contract are unchanged.
