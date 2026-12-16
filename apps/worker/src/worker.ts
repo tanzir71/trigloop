@@ -2,9 +2,9 @@ import { unlinkSync } from 'node:fs'
 import { and, eq, lt, sql } from 'drizzle-orm'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { files, jobs, runs, triggerEvents, id, type Store, type Job } from '@trigloop/db'
-import type { Runtime } from '@trigloop/engine'
+import { tick, triggerJobs, type Runtime } from '@trigloop/engine'
 import { runWorkflow, type WorkerOptions } from './run'
-export const types = ['run.execute', 'maintenance.prune']
+export const types = ['run.execute', 'maintenance.prune', ...triggerJobs]
 export function prune(store: Store) {
   const { db } = store,
     now = Date.now(),
@@ -39,6 +39,7 @@ export async function perform(ctx: Runtime, job: Job, options: WorkerOptions = {
   }, 20000)
   try {
     if (job.type === 'run.execute') await runWorkflow(ctx, job, controller.signal, options)
+    else if (triggerJobs.includes(job.type)) await tick(ctx, job)
     else if (job.type === 'maintenance.prune') {
       prune(ctx.store)
       queue.defer(job.id, owner, Date.now() + 86400000)

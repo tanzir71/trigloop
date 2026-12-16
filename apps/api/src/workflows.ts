@@ -1,3 +1,4 @@
+import { setEnabled, changingTrigger, ingressUrl } from '@trigloop/engine'
 import { and, eq, desc } from 'drizzle-orm'
 import { z } from 'zod'
 import {
@@ -63,7 +64,7 @@ export function checkDefinition(ctx: Context, ws: string, definition: Draft, str
   return def
 }
 export function webhookUrl(ctx: Context, w: Workflow) {
-  return ctx.store.config.PUBLIC_BASE_URL + '/hooks/' + w.id + '/' + w.webhookSecret
+  return ingressUrl(ctx.store, w)
 }
 export function showWorkflow(ctx: Context, w: Workflow, agent = false) {
   const { webhookSecret: _secret, workspaceId: _ws, ...safe } = w
@@ -155,6 +156,7 @@ export function workflowRoutes(ctx: Context) {
       store.atomic(() => {
         const ws = workspace(req),
           w = need(store.workflow(ws, req.params.id))
+        if (changingTrigger(w.id)) invalid('Activation in progress')
         if (w.enabled) invalid('Disable the workflow before editing it')
         const definition = checkDefinition(ctx, ws, recover(ctx, w, req.body.definition))
         const key = signingKey(ctx, definition)
@@ -181,26 +183,23 @@ export function workflowRoutes(ctx: Context) {
     app.post(
       '/api/workflows/:id/' + action,
       { schema: { ...meta(action + 'Workflow', action + ' a workflow', 'build'), params } },
-      (req) => {
+      async (req) => {
         const ws = workspace(req),
           row = need(store.workflow(ws, req.params.id))
         if (enabled) {
           if (req.actor.tokenId) throw new ApiError(403, 'Human approval required', 'FORBIDDEN')
           checkDefinition(ctx, ws, recover(ctx, row, structuredClone(row.definition)), true)
-          db.insert(triggerState).values({ workflowId: row.id }).onConflictDoNothing().run()
         }
-        return showWorkflow(
-          ctx,
-          db.update(workflows).set({ enabled }).where(where(ws, row.id)).returning().get(),
-          !!req.actor.tokenId,
-        )
+        return showWorkflow(ctx, await setEnabled(ctx, row, enabled), !!req.actor.tokenId)
       },
     )
   }
   app.delete(
     '/api/workflows/:id',
     { schema: { ...meta('deleteWorkflow', 'Delete a workflow and its history', 'build'), params } },
-    (req) => {
+    async (req) => {
+      const row = need(store.workflow(workspace(req), req.params.id))
+      await setEnabled(ctx, row, false)
       need(
         db
           .delete(workflows)

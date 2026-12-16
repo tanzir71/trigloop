@@ -62,3 +62,10 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - Never follow a pagination link to a new origin. Bound responses to 10 MiB before parsing. Treat binary downloads and attachments as workspace file references.
 - Keep the last test output in a bounded one-hour memory cache keyed by the workflow and its preceding definition, so configuring the next step does not discard earlier tests. A process restart falls back to manifest samples.
 - Agents may test reads and run authorized writes. Destructive tests require approval. Agents can replay only enabled workflows, so replay cannot be used to bypass activation.
+
+## #9: Trigger lifecycle (2026-12-16, M6)
+
+- Keep the webhook URL unavailable for event ingestion until activation. GET challenge handshakes also work during registration. Authenticate the original bytes before recording a payload, and strip cookies, authorization and signature headers.
+- Save provider subscription identifiers alongside the encrypted signing secret. Cancel the lease of each trigger job on disable and check the current workflow version again after network requests.
+- Fire once for a missed schedule and calculate the next occurrence from the current time. For polling, use chronological order for first-run selection, downstream execution and the last-value cursor. Track the dedupe high-water mark separately from an optional provider cursor.
+- A webhook test can wait up to 30 seconds for the latest event. Accept a shorter wait for clients that only need a recent sample.

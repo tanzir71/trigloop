@@ -16,6 +16,8 @@ import { ApiError, meta } from './context'
 import { auth } from './auth'
 import { integrationRoutes } from './integrations'
 import { connectionRoutes } from './connections'
+import { HttpFailure } from '@trigloop/engine'
+import { triggerRoutes } from './triggers'
 import { runRoutes, TestOutputs } from './runs'
 import { workflowRoutes } from './workflows'
 
@@ -44,6 +46,10 @@ export async function createServer(config = loadConfig()) {
     transform: jsonSchemaTransform,
   })
   app.setErrorHandler((e, _req, res) => {
+    if (e instanceof HttpFailure)
+      return res
+        .code(e.status === 409 ? 409 : 400)
+        .send({ error: { code: 'INTEGRATION_ERROR', message: e.message } })
     if (e instanceof ApiError)
       return res
         .code(e.status)
@@ -87,6 +93,7 @@ export async function createServer(config = loadConfig()) {
   workflowRoutes(ctx)
   const tests = new TestOutputs()
   runRoutes(ctx, tests)
+  await triggerRoutes(ctx, tests)
   await app.ready()
   return ctx
 }

@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current milestone: **M6**. Last green tag: **m5**
+Current milestone: **M7**. Last green tag: **m6**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
@@ -9,8 +9,8 @@ Current milestone: **M6**. Last green tag: **m5**
 | M2 UI primitives | ✅ | m2 | [6c80c3b](https://github.com/tanzir71/trigloop/commit/m2) | 2026-12-16 |
 | M3 Schema renderer | ✅ | m3 | [495580f](https://github.com/tanzir71/trigloop/commit/m3) | 2026-12-16 |
 | M4 Persistence and API | ✅ | m4 | [3b6b247](https://github.com/tanzir71/trigloop/commit/m4) | 2026-12-16 |
-| M5 Execution engine and worker | ✅ | m5 | [m5](https://github.com/tanzir71/trigloop/commit/m5) | 2026-12-16 |
-| M6 Triggers | ⬜ | | | |
+| M5 Execution engine and worker | ✅ | m5 | [008076a](https://github.com/tanzir71/trigloop/commit/m5) | 2026-12-16 |
+| M6 Triggers | ✅ | m6 | [m6](https://github.com/tanzir71/trigloop/commit/m6) | 2026-12-16 |
 | M7 Generic web app | ⬜ | | | |
 | M8 Accounts and OAuth2 | ⬜ | | | |
 | M9 Hardening, E2E, extensibility proof | ⬜ | | | |
@@ -82,8 +82,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M5 — execution engine and worker (2026-12-16)
 
-- Tag [m5](https://github.com/tanzir71/trigloop/commit/m5)
+- Tag [008076a](https://github.com/tanzir71/trigloop/commit/m5)
 - Implemented declarative and built-in actions, paginated requests, file handling, safe crash recovery, deferred retries, run inspection, replay and redrive.
 - Tests — 135 passing tests including simulated process failure, retry timing, echo redaction and file round-trips. Full local gate passed.
 - Decisions — See DECISIONS #8.
 - Known gaps — OAuth refresh follows in M8.
+
+### M6 — webhooks, schedules and polling (2026-12-16)
+
+- Tag [m6](https://github.com/tanzir71/trigloop/commit/m6)
+- Added signed webhook ingress and subscription repair, schedule and polling jobs, long-poll trigger tests and disable-time cleanup.
+- Tests — 143 passing tests including an API-to-worker webhook, five-minute fake-clock fires, CRM subscriptions, deduplication and cursor ordering. Full local gate passed.
+- Decisions — See DECISIONS #9.
+- Known gaps — No known milestone gaps.

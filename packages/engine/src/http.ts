@@ -249,7 +249,8 @@ export async function request(options: HttpArgs, warnings: string[] = []) {
     if (!Array.isArray(items)) throw new HttpFailure('Expected an array for pagination', 422, raw)
     all.push(...redact(items.map(map), secrets))
     let next: unknown
-    if (page.type === 'cursor') next = getPath(exchange, page.cursorPath)
+    if (page.type === 'cursor')
+      next = getPath(exchange, page.cursorPath) ?? getPath(exchange.body, page.cursorPath)
     else if (page.type === 'linkHeader') {
       const link = exchange.headers.link?.match(/<([^>]+)>\s*;\s*rel="?next"?/i)?.[1]
       if (link) {

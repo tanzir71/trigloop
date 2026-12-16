@@ -270,6 +270,9 @@ importers:
       '@trigloop/templating':
         specifier: workspace:*
         version: link:../templating
+      cron-parser:
+        specifier: ^5.4.0
+        version: 5.10.7
       drizzle-orm:
         specifier: ^0.44.7
         version: 0.44.7(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)
