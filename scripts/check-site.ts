@@ -63,15 +63,13 @@ try {
       .evaluateAll((nodes) => nodes.map((n) => JSON.parse(n.textContent!)))
     expect(data.map((d) => d['@type'])).toEqual(['Organization', 'SoftwareApplication', 'FAQPage'])
     expect(data[2].mainEntity).toEqual(
-      await page
-        .locator('#faq details')
-        .evaluateAll((nodes) =>
-          nodes.map((d) => ({
-            '@type': 'Question',
-            name: d.querySelector('h3')?.textContent,
-            acceptedAnswer: { '@type': 'Answer', text: d.querySelector('p')?.textContent },
-          })),
-        ),
+      await page.locator('#faq details').evaluateAll((nodes) =>
+        nodes.map((d) => ({
+          '@type': 'Question',
+          name: d.querySelector('h3')?.textContent,
+          acceptedAnswer: { '@type': 'Answer', text: d.querySelector('p')?.textContent },
+        })),
+      ),
     )
     for (const grid of await page.locator('.cards').all()) {
       const rows = new Map<number, number>()

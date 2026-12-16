@@ -16,6 +16,8 @@
     "@trigloop/templating": "workspace:*",
     "react-hook-form": "^7.65.0",
     "@hookform/resolvers": "^3.10.0",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "cron-parser": "^5.4.0",
+    "cronstrue": "^2.61.0"
   }
 }

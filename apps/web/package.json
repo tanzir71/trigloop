@@ -15,7 +15,9 @@
     "@trigloop/ui": "workspace:*",
     "@tanstack/react-router": "^1.134.0",
     "@tanstack/react-query": "^5.90.0",
-    "lucide-react": "^0.548.0"
+    "lucide-react": "^0.548.0",
+    "@trigloop/schema": "workspace:*",
+    "@trigloop/schema-form": "workspace:*"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",

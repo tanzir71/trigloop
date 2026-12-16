@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import Gallery from './Gallery'
+import { galleryApi } from './load-manifests'
 import {
   Select,
   Combobox,
@@ -18,11 +19,16 @@ import {
 afterEach(cleanup)
 test('every primitive renders together with accessible names and states', async () => {
   const user = userEvent.setup()
+  const log = vi.spyOn(console, 'error')
   const { container } = render(
     <main>
       <Gallery />
     </main>,
   )
+  expect(galleryApi.list().length).toBeGreaterThanOrEqual(8)
+  for (const m of galleryApi.list())
+    expect(screen.getByRole('heading', { name: m.name })).toBeTruthy()
+  expect(log).not.toHaveBeenCalled()
   expect(container.querySelectorAll('section, h2').length).toBeGreaterThan(5)
   await user.click(screen.getByText('Show toast'))
   expect(screen.getByText('Saved')).toBeTruthy()

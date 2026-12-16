@@ -1,13 +1,13 @@
 # PROGRESS
 
-Current milestone: **M3**. Last green tag: **m2**
+Current milestone: **M4**. Last green tag: **m3**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
 | M0 Repository bootstrap | ✅ | m0 | [dc7bcc9](https://github.com/tanzir71/trigloop/commit/m0) | 2026-12-16 |
 | M1 Schema core | ✅ | m1 | [c3baa6d](https://github.com/tanzir71/trigloop/commit/m1) | 2026-12-16 |
-| M2 UI primitives | ✅ | m2 | [m2](https://github.com/tanzir71/trigloop/commit/m2) | 2026-12-16 |
-| M3 Schema renderer | ⬜ | | | |
+| M2 UI primitives | ✅ | m2 | [6c80c3b](https://github.com/tanzir71/trigloop/commit/m2) | 2026-12-16 |
+| M3 Schema renderer | ✅ | m3 | [m3](https://github.com/tanzir71/trigloop/commit/m3) | 2026-12-16 |
 | M4 Persistence and API | ⬜ | | | |
 | M5 Execution engine and worker | ⬜ | | | |
 | M6 Triggers | ⬜ | | | |
@@ -58,8 +58,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M2 — shared UI primitives and development gallery (2026-12-16)
 
-- Tag [m2](https://github.com/tanzir71/trigloop/commit/m2)
+- Tag [6c80c3b](https://github.com/tanzir71/trigloop/commit/m2)
 - Added the light and dark design system, component inventory, app shell and developer gallery. The published homepage returned HTTP 200 and passed live desktop, tablet and mobile checks.
 - Tests — 81 passing, including seven gallery, accessibility and keyboard tests. Native select keyboard navigation and both fonts verified in Chromium. Full local gate passed.
 - Decisions — See DECISIONS #4–5.
 - Known gaps — The app routes are scaffolds until M7.
+
+### M3 — manifest-driven forms and UI policy checks (2026-12-16)
+
+- Tag [m3](https://github.com/tanzir71/trigloop/commit/m3)
+- Implemented all 17 field types, live visibility, nested forms, conditional rules, tokens, inspection, paged options, dynamic fields, file upload and gallery fixtures. Production omits gallery code.
+- Tests — 104 passing, with edit coverage for every field type and a negative policy fixture. Full local gate passed.
+- Decisions — See DECISIONS #6.
+- Known gaps — File and dynamic controls require the backend being built in M4–M5.

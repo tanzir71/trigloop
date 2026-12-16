@@ -1,3 +1,4 @@
+import { ManifestGallery } from './Manifests'
 import * as UI from '@trigloop/ui'
 import { useState } from 'react'
 import { Plus, Box, Info } from 'lucide-react'
@@ -201,6 +202,7 @@ export default function Gallery() {
         <UI.ButtonLink href="/">Home</UI.ButtonLink>
         <UI.PreviewField label="Read-only">Value</UI.PreviewField>
       </UI.Section>
+      <ManifestGallery />
     </UI.Stack>
   )
 }

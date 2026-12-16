@@ -1,21 +1,8 @@
-import type { ReactNode } from 'react'
-import type { FieldSpec, Values } from '@trigloop/schema'
+import type { SchemaFormProps } from './types'
 import { activeFields } from '@trigloop/schema'
 import { Stack, PreviewField } from '@trigloop/ui'
 
-export type SchemaFormContext = {
-  mode: 'auth' | 'config'
-  readOnly?: boolean
-  tokenIcon?: ReactNode
-  selectIcon?: ReactNode
-}
-export type SchemaFormProps = {
-  fields: FieldSpec[]
-  value: Values
-  context: SchemaFormContext
-  onChange?: (next: Values) => void
-}
-export function SchemaForm({ fields, value, context }: SchemaFormProps) {
+export function ReadOnlyForm({ fields, value, context }: SchemaFormProps) {
   return (
     <Stack>
       {activeFields(fields, value).map((f) => {

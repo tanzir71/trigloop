@@ -41,3 +41,9 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - React 19 passes refs as props. Native controls handle simple selection and dates. Radix handles focus management in overlays and tabs.
 - Use Fontsource’s Latin variable font assets with their licences under packages/ui/fonts. On Windows, a pnpm store on a different drive caused development font requests to return HTML.
 - The DOM gallery covers the inventory and axe checks. jsdom cannot measure contrast, so browser verification also checks the rendered surface. The gallery route is excluded from production.
+
+## #6: Schema rendering and policy checks (2026-12-16, M3)
+
+- One controlled form uses React Hook Form, the shared Zod schema and a field registry. The read-only view uses the same fields. The context accepts optional file uploads, dynamic-field loading and paged option results. Plain arrays still work.
+- Use a mocked API backed by Vite’s development-only manifest imports in the gallery. Production does not include the gallery.
+- The policy gate parses TS and JSX with TypeScript and checks Astro templates for raw controls. Components with capitalized names remain valid.

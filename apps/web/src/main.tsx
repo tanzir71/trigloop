@@ -53,7 +53,7 @@ function App() {
   )
 }
 const root = createRootRoute({ component: App })
-const gallery = lazy(() => import('./gallery/Gallery'))
+const gallery = import.meta.env.DEV ? lazy(() => import('./gallery/Gallery')) : null
 const routes = nav
   .filter((n) => n.href !== '/__gallery')
   .map((n) =>
@@ -71,7 +71,7 @@ const router = createRouter({
       path: '/',
       component: () => <PageHeader title="Workflows" />,
     }),
-    ...(import.meta.env.DEV
+    ...(gallery
       ? [createRoute({ getParentRoute: () => root, path: '/__gallery', component: gallery })]
       : []),
   ]),

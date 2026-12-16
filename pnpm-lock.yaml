@@ -125,6 +125,12 @@ importers:
       '@tanstack/react-router':
         specifier: ^1.134.0
         version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@trigloop/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@trigloop/schema-form':
+        specifier: workspace:*
+        version: link:../../packages/schema-form
       '@trigloop/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -187,6 +193,12 @@ importers:
       '@trigloop/ui':
         specifier: workspace:*
         version: link:../ui
+      cron-parser:
+        specifier: ^5.4.0
+        version: 5.10.7
+      cronstrue:
+        specifier: ^2.61.0
+        version: 2.61.0
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -2530,6 +2542,11 @@ packages:
   cron-parser@5.10.7:
     resolution: {integrity: sha512-ST6Y7vq40qyah/5sGTKpj2DpABiRL9khy8xC+amICUXbwAWXzzzWs11wxyV/hG+SVQHMLyUKRxBZpqElsJo8+Q==}
     engines: {node: '>=18'}
+
+  cronstrue@2.61.0:
+    resolution: {integrity: sha512-ootN5bvXbIQI9rW94+QsXN5eROtXWwew6NkdGxIRpS/UFWRggL0G5Al7a9GTBFEsuvVhJ2K3CntIIVt7L2ILhA==}
+    deprecated: Non-backwards compatible Breaking changes
+    hasBin: true
 
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
@@ -6335,6 +6352,8 @@ snapshots:
   cron-parser@5.10.7:
     dependencies:
       luxon: 3.7.2
+
+  cronstrue@2.61.0: {}
 
   cross-spawn@7.1.2:
     dependencies:
