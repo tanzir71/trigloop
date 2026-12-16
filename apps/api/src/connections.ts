@@ -111,7 +111,10 @@ export function connectionRoutes(ctx: Context) {
           ),
         )
         .all()
-        .map((row) => present(row, ctx)),
+        .map((row) => {
+          const view = present(row, ctx)
+          return req.actor.tokenId ? { ...view, values: {} } : view
+        }),
   )
   app.post(
     '/api/connections',

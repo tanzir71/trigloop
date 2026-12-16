@@ -7,10 +7,12 @@ import { mockService } from '@trigloop/mock-service'
 import { createServer } from './server'
 import type { Values } from '@trigloop/schema'
 
-export async function fixture(options: { oauth?: boolean; production?: boolean } = {}) {
+export async function fixture(
+  options: { oauth?: boolean; production?: boolean; development?: boolean } = {},
+) {
   const dir = mkdtempSync(join(tmpdir(), 'trigloop-api-'))
   const config = loadConfig({
-    NODE_ENV: options.production ? 'production' : 'test',
+    NODE_ENV: options.production ? 'production' : options.development ? 'development' : 'test',
     DATA_DIR: dir,
     DATABASE_URL: join(dir, 'test.sqlite'),
     TRIGLOOP_ENCRYPTION_KEY: randomBytes(32).toString('base64'),

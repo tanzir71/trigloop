@@ -16,6 +16,10 @@ import { IntegrationRegistry } from '@trigloop/schema/registry'
 import { manifestJsonSchema, issues } from '@trigloop/schema'
 import { root, loadConfig, Store } from '@trigloop/db'
 import { ApiError, meta } from './context'
+import { mcpRoutes } from './mcp'
+import { agentActions } from './agent-actions'
+import { approvalRoutes } from './approvals'
+import { managementRoutes } from './management'
 import { oauthRoutes } from './oauth'
 import { auth } from './auth'
 import { integrationRoutes } from './integrations'
@@ -96,6 +100,10 @@ export async function createServer(config = loadConfig()) {
   integrationRoutes(ctx)
   connectionRoutes(ctx)
   workflowRoutes(ctx)
+  agentActions(ctx)
+  mcpRoutes(ctx)
+  approvalRoutes(ctx)
+  managementRoutes(ctx)
   const tests = new TestOutputs()
   runRoutes(ctx, tests)
   await triggerRoutes(ctx, tests)
@@ -109,6 +117,14 @@ export async function createServer(config = loadConfig()) {
       if (/^\/assets\/[\w.-]+$/.test(path) || path === '/mark.svg')
         return res.sendFile(path.slice(1))
       return res.header('Cache-Control', 'no-cache').sendFile('index.html')
+    })
+  }
+  if (config.NODE_ENV === 'development') {
+    // The API owns public links, while Vite serves the approval and OAuth return screens.
+    app.setNotFoundHandler((req, res) => {
+      if (req.method === 'GET' && /^\/(approve|connections|workflows)(\/|\?|$)/.test(req.url))
+        return res.redirect('http://localhost:5173' + req.url)
+      return res.code(404).send({ error: { code: 'NOT_FOUND', message: 'Not found' } })
     })
   }
   await app.ready()

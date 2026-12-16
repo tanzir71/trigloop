@@ -1,4 +1,5 @@
 import { setEnabled, changingTrigger, ingressUrl } from '@trigloop/engine'
+import { ask, needsApproval } from './requests'
 import { and, eq, desc } from 'drizzle-orm'
 import { z } from 'zod'
 import {
@@ -187,8 +188,9 @@ export function workflowRoutes(ctx: Context) {
         const ws = workspace(req),
           row = need(store.workflow(ws, req.params.id))
         if (enabled) {
-          if (req.actor.tokenId) throw new ApiError(403, 'Human approval required', 'FORBIDDEN')
           checkDefinition(ctx, ws, recover(ctx, row, structuredClone(row.definition)), true)
+          if (!row.enabled && needsApproval(ctx, req.actor, row))
+            return ask(ctx, req.actor, 'workflow.enable', { workflowId: row.id })
         }
         return showWorkflow(ctx, await setEnabled(ctx, row, enabled), !!req.actor.tokenId)
       },

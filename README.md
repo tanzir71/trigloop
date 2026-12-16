@@ -92,6 +92,58 @@ Templates support data paths and named helpers. For example, `{{steps.s2.output.
 | `file` | Workspace file reference |
 | `dynamic` | Dependent fields supplied by a read operation |
 
+## Use Trigloop with an AI agent
+
+In **Settings → API tokens**, create a token with the scopes you need and copy it once into your local secret manager. Set `TRIGLOOP_TOKEN` in the environment of your client. The default scopes are `read`, `build` and `run`. You can revoke a token or filter **Settings → Audit log** by actor.
+
+For a local checkout with the API running, test the CLI or start the stdio server.
+
+```sh
+pnpm --silent trigloop doctor --json
+pnpm --silent trigloop workflows apply fixtures/demo.json --json
+pnpm --silent trigloop workflows test <workflow-id> --json
+pnpm --silent mcp --url http://localhost:4000
+```
+
+Use `trigloop login --url <origin> --token <token>` only on a trusted machine. It saves a local configuration file under your home directory. Environment variables avoid storing a token in shell history. Use `trigloop tool <name> '<json>' --json` for any MCP operation. These commands run the local workspace build.
+
+### Claude Code
+
+Register the HTTP server once from a shell that has the token set. This stores a resolved header in the client’s local configuration. See [Claude Code MCP settings](https://code.claude.com/docs/en/mcp).
+
+```sh
+claude mcp add --transport http trigloop http://localhost:4000/mcp --header "Authorization: Bearer $TRIGLOOP_TOKEN"
+```
+
+### Codex
+
+Add this entry to `~/.codex/config.toml`. See the [Codex MCP configuration](https://developers.openai.com/codex/mcp/).
+
+```toml
+[mcp_servers.trigloop]
+url = "http://localhost:4000/mcp"
+bearer_token_env_var = "TRIGLOOP_TOKEN"
+```
+
+### Cursor
+
+Merge this into your local `mcp.json` using the [MCP configuration reference](https://cursor.com/docs/context/mcp).
+
+```json
+{
+  "mcpServers": {
+    "trigloop": {
+      "url": "http://localhost:4000/mcp",
+      "headers": { "Authorization": "Bearer ${env:TRIGLOOP_TOKEN}" }
+    }
+  }
+}
+```
+
+Ask the agent to list integrations, build a disabled workflow, and share approval links. Enter credentials only in the signed-in browser. Confirm destinations and side effects before approving. Activation requests expire in 24 hours and apply only to the version you reviewed. Destructive actions require approval. Agent-proposed installs also require approval by default. Only trusted administrators should change `TRIGLOOP_ALLOW_AGENT_INTEGRATIONS` because installed manifests affect the instance.
+
+The HTTP server is stateless. The stdio entry point is `packages/mcp/dist/bin.js` after building. Regenerate the REST client after route changes with `pnpm generate:client`. See [agent tools](https://tanzir71.github.io/trigloop/agents/) and [the approval protocol](docs/handover/05-data-model-and-api.md).
+
 ## Development checks
 
 ```sh

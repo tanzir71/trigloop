@@ -20,6 +20,8 @@ import { Editor } from './routes/Editor'
 import { Runs, RunPage } from './routes/Runs'
 import { Connections } from './routes/Connections'
 import { Catalog, Integration } from './routes/Catalog'
+import { ApprovalPage } from './routes/Approval'
+import { Tokens, Audit } from './routes/Access'
 import { Settings } from './routes/Settings'
 const Theme = createContext({ theme: 'system', cycle: () => {} })
 
@@ -88,6 +90,9 @@ const routes = [
   route('/connections', Connections),
   route('/runs', () => <Runs />),
   route('/runs/$id', () => <RunPage id={useRouteId()} />),
+  route('/settings/tokens', Tokens),
+  route('/settings/audit', Audit),
+  route('/approve/$id', () => <ApprovalPage id={useRouteId()} />),
   route('/settings', () => <Settings {...useContext(Theme)} />),
 ]
 const router = createRouter({

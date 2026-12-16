@@ -6,6 +6,18 @@
   "license": "MIT",
   "exports": "./src/index.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json --noCheck"
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --external:@modelcontextprotocol/sdk/* --external:commander --external:zod --external:openapi-fetch --outfile=dist/index.js"
+  },
+  "dependencies": {
+    "@trigloop/schema": "workspace:*",
+    "@trigloop/client": "workspace:*",
+    "zod": "^3.25.76",
+    "@trigloop/mcp": "workspace:*",
+    "commander": "^14.0.2",
+    "openapi-fetch": "^0.15.0",
+    "@modelcontextprotocol/sdk": "^1.25.2"
+  },
+  "bin": {
+    "trigloop": "dist/index.js"
   }
 }

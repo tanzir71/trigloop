@@ -1,9 +1,14 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { IntegrationManifestSchema, type IntegrationManifest } from './manifest'
 import { issues } from './validate'
 
 export class IntegrationRegistry {
+  private directory = ''
+  private stamp = 0
+  changed() {
+    return !!this.directory && statSync(this.directory).mtimeMs !== this.stamp
+  }
   private manifests = new Map<string, IntegrationManifest>()
   static loadFromDir(dir: string, production = process.env.NODE_ENV === 'production') {
     return new IntegrationRegistry().loadFromDir(dir, production)
@@ -39,6 +44,8 @@ export class IntegrationRegistry {
       if (!production) throw new Error(errors.join('\n'))
       console.error(errors.join('\n'))
     }
+    this.directory = dir
+    this.stamp = statSync(dir).mtimeMs
     this.manifests = next
     return this
   }

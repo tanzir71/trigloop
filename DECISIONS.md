@@ -90,3 +90,12 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - Exercise a separate test instance on loopback with a temporary database and integration directory. Compare source diffs before and after the new manifest proof. The proof tolerates pre-existing workspace edits.
 - Defer sign-in form validation messages until the first submit. The shared renderer retains its default immediate validation elsewhere.
 - Docker Compose configuration validated. The Docker Desktop Linux engine was unavailable on this host, including for docker build --check. Neither a container build nor a Compose boot is claimed.
+
+## #13: Agent surface and approvals (2026-12-16, M10)
+
+- Generate client types and operation dispatch metadata by fetching the live OpenAPI endpoint from a temporary, authenticated Fastify instance. The CLI and both MCP transports share the operation table. Regenerate with pnpm generate:client.
+- Use stateless MCP Streamable HTTP with JSON responses. Dispatch through the same Fastify auth and workspace checks as remote clients. Require a bearer token. Browser-only actions, ingress, binary transports and public discovery have explicit parity-test exceptions.
+- Group available accounts under one tool per integration action. Include the connection ID as an enum when connected, and require a selection if more than one is available. No-auth actions are immediately discoverable.
+- Bind enable decisions to the reviewed workflow version. A request expires after 24 hours, cannot be reused and cannot be approved with a revoked token. Keep destructive actions behind approval even if ordinary activation is allowed. Only the browser sees the review payload.
+- Install new IDs only. The registry is instance-wide as specified. Workers check the directory timestamp before executing jobs. Approvers must review new endpoints and credential bindings before installation.
+- Use the workspace MCP and CLI builds for setup. Publishing packages to an external package registry is outside this deployment.

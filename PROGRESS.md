@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current milestone: **M10**. Last green tag: **m9**
+Current milestone: **M11**. Last green tag: **m10**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
@@ -13,8 +13,8 @@ Current milestone: **M10**. Last green tag: **m9**
 | M6 Triggers | ✅ | m6 | [86a959f](https://github.com/tanzir71/trigloop/commit/m6) | 2026-12-16 |
 | M7 Generic web app | ✅ | m7 | [1695cc7](https://github.com/tanzir71/trigloop/commit/m7) | 2026-12-16 |
 | M8 Accounts and OAuth2 | ✅ | m8 | [57ae3b6](https://github.com/tanzir71/trigloop/commit/m8) | 2026-12-16 |
-| M9 Hardening, E2E, extensibility proof | ✅ | m9 | [m9](https://github.com/tanzir71/trigloop/commit/m9) | 2026-12-16 |
-| M10 Agent interface (MCP, CLI, approvals) | ⬜ | | | |
+| M9 Hardening, E2E, extensibility proof | ✅ | m9 | [73a243f](https://github.com/tanzir71/trigloop/commit/m9) | 2026-12-16 |
+| M10 Agent interface (MCP, CLI, approvals) | ✅ | m10 | [m10](https://github.com/tanzir71/trigloop/commit/m10) | 2026-12-16 |
 | M11 Site, subpages and GitHub Pages | ⬜ | | | |
 
 Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
@@ -114,8 +114,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M9 — production server, end-to-end tests and integration proof (2026-12-16)
 
-- Tag [m9](https://github.com/tanzir71/trigloop/commit/m9)
+- Tag [73a243f](https://github.com/tanzir71/trigloop/commit/m9)
 - Shipped the SPA server, process runner, Compose definition, multi-stage Dockerfile, field reference and Notely manifest proof. Both headless production tests passed, including replay and installing a manifest without application changes.
 - Tests — 150 passing unit and integration tests in under two minutes, 2 passing Playwright tests and a valid docker compose config. Full local gate passed.
 - Decisions — See DECISIONS #12.
 - Known gaps — Docker Desktop Linux engine pipe unavailable, so neither docker build --check nor Compose boot could run.
+
+### M10 — typed API client, MCP tools, CLI and human approvals (2026-12-16)
+
+- Tag [m10](https://github.com/tanzir71/trigloop/commit/m10)
+- Added scoped token and audit screens, version-bound approvals, approved integration installs, action tools, MCP resources and prompts, HTTP and stdio transports, and the generated client. Development approval links open the Vite app.
+- Tests — 154 passing tests including API parity, scope enforcement and redaction, plus all four production Playwright tests including the SDK and CLI. Full local gate passed.
+- Decisions — See DECISIONS #13.
+- Known gaps — The MCP server and CLI run from the checkout. No packages were published to npm.

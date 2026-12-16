@@ -75,6 +75,8 @@ export async function work(ctx: Runtime, signal: AbortSignal) {
         continue
       }
       try {
+        if (ctx.registry.changed())
+          ctx.registry.loadFromDir(config.INTEGRATIONS_DIR, config.NODE_ENV === 'production')
         await perform(ctx, job)
       } catch (e) {
         queue.fail(job.id, owner, e)

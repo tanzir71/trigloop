@@ -32,7 +32,14 @@ export function integrationRoutes({ app, registry, store }: Context) {
       },
     },
     (req) => {
-      const m = need(registry.get(req.params.id))
+      const m = structuredClone(need(registry.get(req.params.id)))
+      if (req.actor.tokenId && 'fields' in m.auth)
+        for (const f of m.auth.fields ?? [])
+          if (f.secret) {
+            delete f.helpText
+            delete f.default
+            delete f.placeholder
+          }
       if (m.auth.type !== 'oauth2') return m
       const { clientIdEnv: _client, clientSecretEnv: _secret, ...oauth2 } = m.auth.oauth2
       return { ...m, auth: { ...m.auth, oauth2 } }

@@ -4,6 +4,7 @@ import { hash, jobs, runs, redact, capped, id, type Workflow } from '@trigloop/d
 import { executePrepared, prepare, triggerPayload, enqueueRun } from '@trigloop/engine'
 import type { Values } from '@trigloop/schema'
 import { type Context, ApiError, invalid, meta, params, name, need, workspace } from './context'
+import { ask } from './requests'
 import { checkDefinition, recover } from './workflows'
 
 export class TestOutputs {
@@ -147,6 +148,13 @@ export function runRoutes(ctx: Context, tests: TestOutputs) {
           continue
         }
         const args = prepare(ctx, ws, s, scope)
+        if (req.actor.tokenId && args.operation?.agent?.classification === 'destructive')
+          return ask(ctx, req.actor, 'action.run', {
+            integrationId: s.integrationId,
+            operationKey: s.operationKey,
+            inputs: args.inputs,
+            connectionId: s.connectionId,
+          })
         const classification = args.operation?.agent?.classification ?? 'write'
         if (
           req.actor.tokenId &&

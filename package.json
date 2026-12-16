@@ -20,7 +20,10 @@
     "site:build": "pnpm --filter @trigloop/site build",
     "site:dev": "pnpm --filter @trigloop/site dev",
     "seed": "tsx apps/api/src/seed.ts",
-    "start": "node scripts/start.mjs"
+    "start": "node scripts/start.mjs",
+    "mcp": "tsx packages/mcp/src/bin.ts",
+    "trigloop": "tsx apps/cli/src/index.ts",
+    "generate:client": "tsx scripts/generate-client.ts && prettier --write packages/client/src/endpoints.ts packages/client/src/openapi.d.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -45,6 +48,12 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "vite": "^6.4.1",
-    "@trigloop/db": "workspace:*"
+    "@trigloop/db": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "openapi-typescript": "^7.10.1",
+    "@trigloop/client": "workspace:*",
+    "@trigloop/mcp": "workspace:*",
+    "esbuild": "^0.27.0",
+    "zod": "^3.25.76"
   }
 }

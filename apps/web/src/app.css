@@ -1,3 +1,7 @@
+.approval {
+  max-width: 780px;
+  margin-inline: auto;
+}
 .account {
   min-height: 100dvh;
   display: grid;
