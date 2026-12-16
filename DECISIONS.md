@@ -35,3 +35,9 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - The read-only form preview starts the schema renderer. The remaining M2–M3 work will supply its editable form controls. Supporting pages distinguish planned installation commands from available releases.
 - Reviewed the project licence files and clarified commercial embedding and AGPL source sharing. No licence pledge was made.
 - The full M11 tag remains reserved for the completed site and agent interface.
+
+## #5: Shared components and local fonts (2026-12-16, M2)
+
+- React 19 passes refs as props. Native controls handle simple selection and dates. Radix handles focus management in overlays and tabs.
+- Use Fontsource’s Latin variable font assets with their licences under packages/ui/fonts. On Windows, a pnpm store on a different drive caused development font requests to return HTML.
+- The DOM gallery covers the inventory and axe checks. jsdom cannot measure contrast, so browser verification also checks the rendered surface. The gallery route is excluded from production.

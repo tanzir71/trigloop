@@ -1,12 +1,12 @@
 # PROGRESS
 
-Current milestone: **M2**. Last green tag: **m1**
+Current milestone: **M3**. Last green tag: **m2**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
 | M0 Repository bootstrap | ✅ | m0 | [dc7bcc9](https://github.com/tanzir71/trigloop/commit/m0) | 2026-12-16 |
-| M1 Schema core | ✅ | m1 | [m1](https://github.com/tanzir71/trigloop/commit/m1) | 2026-12-16 |
-| M2 UI primitives | ⬜ | | | |
+| M1 Schema core | ✅ | m1 | [c3baa6d](https://github.com/tanzir71/trigloop/commit/m1) | 2026-12-16 |
+| M2 UI primitives | ✅ | m2 | [m2](https://github.com/tanzir71/trigloop/commit/m2) | 2026-12-16 |
 | M3 Schema renderer | ⬜ | | | |
 | M4 Persistence and API | ⬜ | | | |
 | M5 Execution engine and worker | ⬜ | | | |
@@ -43,7 +43,7 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M1 — schema core and safe templates (2026-12-16)
 
-- Tag [m1](https://github.com/tanzir71/trigloop/commit/m1)
+- Tag [c3baa6d](https://github.com/tanzir71/trigloop/commit/m1)
 - Implemented Zod contracts, registry, semantic validation, JSON Schema export, MCP conversion and typed templates. Verified all eight unchanged seeds.
 - Tests — 74 passing, including 33 invalid manifests. Full local gate passed.
 - Decisions — See DECISIONS #3.
@@ -55,3 +55,11 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 - Astro homepage, responsive workflow preview, 25 static pages including the directory, docs, agent reference and comparisons. The agent reference currently derives from the API brief.
 - Playwright checked 1440, 1024, 375 and 320 px, copy controls, menu, FAQ with and without JS, structured data, equal card heights and asset loading. Link checks cover the entire output and sitemap.
 - Product work continues at M2. The landing page describes the target MVP. The Docker image and agent tools are not released yet. Final subpage and Lighthouse checks remain for M11.
+
+### M2 — shared UI primitives and development gallery (2026-12-16)
+
+- Tag [m2](https://github.com/tanzir71/trigloop/commit/m2)
+- Added the light and dark design system, component inventory, app shell and developer gallery. The published homepage returned HTTP 200 and passed live desktop, tablet and mobile checks.
+- Tests — 81 passing, including seven gallery, accessibility and keyboard tests. Native select keyboard navigation and both fonts verified in Chromium. Full local gate passed.
+- Decisions — See DECISIONS #4–5.
+- Known gaps — The app routes are scaffolds until M7.

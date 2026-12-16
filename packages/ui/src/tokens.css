@@ -1,19 +1,20 @@
 @import 'tailwindcss';
 @import './components.css';
+@import './app.css';
 
 @font-face {
   font-family: 'Geist Variable';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+  src: url('../fonts/geist.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Geist Mono Variable';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')
+  src: url('../fonts/geist-mono.woff2')
     format('woff2');
 }
 @theme static {
