@@ -1,11 +1,11 @@
 # PROGRESS
 
-Current milestone: **M1**. Last green tag: **m0**
+Current milestone: **M2**. Last green tag: **m1**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
-| M0 Repository bootstrap | ✅ | m0 | [m0](https://github.com/tanzir71/trigloop/commit/m0) | 2026-12-16 |
-| M1 Schema core | ⬜ | | | |
+| M0 Repository bootstrap | ✅ | m0 | [dc7bcc9](https://github.com/tanzir71/trigloop/commit/m0) | 2026-12-16 |
+| M1 Schema core | ✅ | m1 | [m1](https://github.com/tanzir71/trigloop/commit/m1) | 2026-12-16 |
 | M2 UI primitives | ⬜ | | | |
 | M3 Schema renderer | ⬜ | | | |
 | M4 Persistence and API | ⬜ | | | |
@@ -35,8 +35,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M0 — repository bootstrap (2026-12-16)
 
-- Tag [m0](https://github.com/tanzir71/trigloop/commit/m0)
+- Tag [dc7bcc9](https://github.com/tanzir71/trigloop/commit/m0)
 - Initialized 14 TypeScript workspaces, CI, the handover, all eight unchanged seeds, MIT licence and DCO.
 - Tests — 1 workspace test passing. Full local gate passed.
 - Decisions — See DECISIONS #1–2.
 - Known gaps — Validation and UI policy checks are scheduled for M1 and M3.
+
+### M1 — schema core and safe templates (2026-12-16)
+
+- Tag [m1](https://github.com/tanzir71/trigloop/commit/m1)
+- Implemented Zod contracts, registry, semantic validation, JSON Schema export, MCP conversion and typed templates. Verified all eight unchanged seeds.
+- Tests — 74 passing, including 33 invalid manifests. Full local gate passed.
+- Decisions — See DECISIONS #3.
+- Known gaps — None for this milestone.

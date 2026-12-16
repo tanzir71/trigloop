@@ -4,8 +4,17 @@
   "type": "module",
   "private": true,
   "license": "MIT",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./registry": "./src/registry.ts"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json --noCheck"
+    "build": "tsc -p tsconfig.json --noCheck && tsx src/export.ts"
+  },
+  "dependencies": {
+    "@trigloop/templating": "workspace:*",
+    "zod": "^3.25.76",
+    "zod-to-json-schema": "^3.25.0",
+    "cron-parser": "^5.4.0"
   }
 }
