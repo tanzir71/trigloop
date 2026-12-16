@@ -7,5 +7,14 @@
   "exports": "./src/index.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json --noCheck"
+  },
+  "dependencies": {
+    "zod": "^3.25.76",
+    "@trigloop/schema": "workspace:*",
+    "@trigloop/templating": "workspace:*",
+    "@trigloop/db": "workspace:*",
+    "drizzle-orm": "^0.44.7",
+    "ulid": "^3.0.1",
+    "undici": "^7.16.0"
   }
 }

@@ -1,14 +1,14 @@
 # PROGRESS
 
-Current milestone: **M4**. Last green tag: **m3**
+Current milestone: **M5**. Last green tag: **m4**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
 | M0 Repository bootstrap | ✅ | m0 | [dc7bcc9](https://github.com/tanzir71/trigloop/commit/m0) | 2026-12-16 |
 | M1 Schema core | ✅ | m1 | [c3baa6d](https://github.com/tanzir71/trigloop/commit/m1) | 2026-12-16 |
 | M2 UI primitives | ✅ | m2 | [6c80c3b](https://github.com/tanzir71/trigloop/commit/m2) | 2026-12-16 |
-| M3 Schema renderer | ✅ | m3 | [m3](https://github.com/tanzir71/trigloop/commit/m3) | 2026-12-16 |
-| M4 Persistence and API | ⬜ | | | |
+| M3 Schema renderer | ✅ | m3 | [495580f](https://github.com/tanzir71/trigloop/commit/m3) | 2026-12-16 |
+| M4 Persistence and API | ✅ | m4 | [m4](https://github.com/tanzir71/trigloop/commit/m4) | 2026-12-16 |
 | M5 Execution engine and worker | ⬜ | | | |
 | M6 Triggers | ⬜ | | | |
 | M7 Generic web app | ⬜ | | | |
@@ -66,8 +66,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M3 — manifest-driven forms and UI policy checks (2026-12-16)
 
-- Tag [m3](https://github.com/tanzir71/trigloop/commit/m3)
+- Tag [495580f](https://github.com/tanzir71/trigloop/commit/m3)
 - Implemented all 17 field types, live visibility, nested forms, conditional rules, tokens, inspection, paged options, dynamic fields, file upload and gallery fixtures. Production omits gallery code.
 - Tests — 104 passing, with edit coverage for every field type and a negative policy fixture. Full local gate passed.
 - Decisions — See DECISIONS #6.
 - Known gaps — File and dynamic controls require the backend being built in M4–M5.
+
+### M4 — persistence and API (2026-12-16)
+
+- Tag [m4](https://github.com/tanzir71/trigloop/commit/m4)
+- Added SQLite migrations, encrypted connections, leased jobs, API scopes and audit records, OpenAPI, manifest-driven operations and an offline mock service.
+- Tests — 112 passing tests, including concurrent leases and API integration checks. Full local gate passed.
+- Decisions — See DECISIONS #7.
+- Known gaps — Development auto-login remains until M8. Trigger activation follows in M6.

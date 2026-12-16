@@ -47,3 +47,11 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - One controlled form uses React Hook Form, the shared Zod schema and a field registry. The read-only view uses the same fields. The context accepts optional file uploads, dynamic-field loading and paged option results. Plain arrays still work.
 - Use a mocked API backed by Vite’s development-only manifest imports in the gallery. Production does not include the gallery.
 - The policy gate parses TS and JSX with TypeScript and checks Astro templates for raw controls. Components with capitalized names remain valid.
+
+## #7: Storage and draft validation (2026-12-16, M4)
+
+- Save incomplete drafts with validation of supplied inputs. Activation checks all visible required fields and connection status. Editing an enabled workflow requires disabling it first so an edit cannot bypass approval or leave a remote subscription behind.
+- Encrypt manual webhook signing secrets in trigger_state. Return a saved marker in the definition, and withhold webhook URLs from bearer-token responses. Use metadata-only audit rows and generic transport errors to avoid collecting credentials.
+- Generate development secrets once in the ignored .data directory. Production always requires explicit keys. Bind the mock service to loopback.
+- OpenAPI operation metadata carries a required scope. Credential and token management require a human session. Only the development bootstrap grants an implicit local session pending M8.
+- HTTP connection checks and option requests share an initial request implementation with the next milestone.

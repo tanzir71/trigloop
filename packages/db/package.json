@@ -6,6 +6,19 @@
   "license": "MIT",
   "exports": "./src/index.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json --noCheck"
+    "build": "tsc -p tsconfig.json --noCheck",
+    "db:generate": "drizzle-kit generate --dialect sqlite --schema src/tables.ts --out migrations"
+  },
+  "dependencies": {
+    "zod": "^3.25.76",
+    "@trigloop/schema": "workspace:*",
+    "@trigloop/templating": "workspace:*",
+    "drizzle-orm": "^0.44.7",
+    "ulid": "^3.0.1",
+    "better-sqlite3": "^12.11.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "drizzle-kit": "^0.31.6"
   }
 }
