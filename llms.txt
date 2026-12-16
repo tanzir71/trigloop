@@ -2,9 +2,16 @@
 
 Self-hosted, MIT-licensed workflow automation. Each integration is a JSON manifest.
 
-Check the current release status at https://github.com/tanzir71/trigloop/blob/main/PROGRESS.md before installing. The container and MCP service are under development.
-Docker target: docker run -p 4000:4000 trigloop/trigloop
-Agent setup for Claude Code, Codex and Cursor: use a scoped token and an MCP stdio client.
+Install from source with Docker Compose:
+git clone https://github.com/tanzir71/trigloop.git
+cd trigloop
+docker compose up --build -d
+
+The local demo binds to http://localhost:4000. Have the user sign in and create a scoped token in Settings → API tokens. Use TRIGLOOP_TOKEN from the client's environment. Do not ask for it in chat or include it in source files.
+Streamable HTTP: http://localhost:4000/mcp with an Authorization bearer header.
+Stdio from the checkout after pnpm install --frozen-lockfile: pnpm --silent mcp --url http://localhost:4000
+Client setup: https://tanzir71.github.io/trigloop/docs/agent-quickstart/
+Self-hosting: https://tanzir71.github.io/trigloop/docs/self-hosting/
 Manifest reference: https://tanzir71.github.io/trigloop/docs/manifest-spec/
 Tool reference: https://tanzir71.github.io/trigloop/agents/
 OpenAPI on the running instance: http://localhost:4000/api/openapi.json
@@ -21,22 +28,37 @@ Never request a user's credentials. Return a human approval link for connections
 - GitHub https://tanzir71.github.io/trigloop/integrations/github/
 - MockCRM https://tanzir71.github.io/trigloop/integrations/mockcrm/
 
- (`@trigloop/mcp`)
-Tools are generated from a typed table that wraps `@trigloop/client`. Names and descriptions are written for models (say what each does, when to use it, and what to do next):
+## MCP tools
+- health — Check the API version and integration count.
+- get_account — Check which workspace and token scopes are available.
+- get_workspace — Check whether activation requires a human decision.
+- list_integrations — Discover integration IDs before choosing a trigger or action.
+- get_integration — Inspect a manifest, visible operations, inputs and samples.
+- validate_manifest — Check a draft integration. Correct the JSON pointer errors before installation.
+- create_integration — Install a new integration or return an approval link to the human.
+- list_connections — Find available account IDs without viewing credentials.
+- request_connection — Ask the human to connect or reconnect an account. Share the URL and poll get_approval. Never ask for credentials.
+- test_connection — Check that a saved connection works without reading its credentials.
+- get_dynamic_options — Fetch a page of choices using the operation key and current inputs.
+- get_dynamic_fields — Resolve the fields required for a dependent configuration.
+- list_workflows — List workflows and their latest status before editing.
+- create_workflow — Create a disabled draft. Pass the returned id to update_workflow.
+- get_workflow — Inspect the current definition and workflow version.
+- update_workflow — Save a complete trigger and ordered steps in a disabled draft. Use template paths for earlier outputs.
+- delete_workflow — Permanently remove the workflow and its run history.
+- test_trigger — Get the latest event, poll once, or simulate a schedule. Webhooks can wait up to 30 seconds.
+- test_step — Exercise one saved step using earlier test data or samples. A write can change remote data.
+- enable_workflow — Request activation. Return any approval URL to the human before proceeding.
+- disable_workflow — Stop new trigger events before changing a workflow.
+- list_runs — List recent runs of a workflow, optionally by status.
+- get_run — Inspect redacted step attempts, errors and outputs for one run.
+- replay_run — Repeat an event with the current workflow. Writes can repeat.
+- redrive_run — Resume a dead job at its checkpoint, without repeating completed steps.
+- get_approval — Poll for a human decision. Set wait to a maximum of 30 seconds.
+- list_audit — Review recent workspace activity, optionally filtered by actor.
+- list_actions — List callable integration actions and available connection IDs.
+- get_manifest_schema — Get the v1 JSON Schema for integration authors.
+- get_manifest_spec — Read the authoring contract before drafting a manifest.
+- get_openapi — Inspect the REST contract and operation IDs.
 
-| Tool | API |
-|---|---|
-| `list_integrations` / `get_integration` | integrations list / detail (manifest, field specs) |
-| `validate_manifest` / `create_integration` | validate a draft manifest (returns JSON-path errors) / write it to `INTEGRATIONS_DIR` and reload the registry (needs `build`; off unless `TRIGLOOP_ALLOW_AGENT_INTEGRATIONS=true`) |
-| `list_connections` / `request_connection` / `test_connection` | connections list (no secrets) / create a `connection.create` approval and return its URL / test |
-| `get_dynamic_options` | run `dynamicOptions` for a field |
-| `create_workflow` / `get_workflow` / `update_workflow` / `delete_workflow` | workflow CRUD (definition validated exactly as in the UI) |
-| `test_trigger` / `test_step` | trigger test / single-step test with prior outputs |
-| `enable_workflow` / `disable_workflow` | enable (returns an approval URL unless allowed) / disable |
-| `list_runs` / `get_run` / `replay_run` | runs |
-| `get_approval` | approval status |
-
-**Integration actions as tools.** Besides the platform tools above, the MCP server exposes every non-hidden action with `agent.exposeAsTool !== false` for each `ok` connection, as `<integrationId>__<operationKey>` (built by `operationToMcpTool` from doc 03). `read` tools run immediately. `write` tools run immediately for tokens with `run` scope. `destructive` tools always create a `action.run` approval first. Results are redacted like step runs.
-
-MCP resources: `trigloop://manifest-schema` (JSON Schema), `trigloop://docs/manifest-spec` (markdown), `trigloop://integrations/{id}`. Prompts: `build_workflow`, `write_integration_from_openapi`.
-
+Additional action tools are generated from installed manifests and available accounts. Use list_integrations and list_connections before testing. Step tests can have side effects.

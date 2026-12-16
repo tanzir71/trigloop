@@ -2,9 +2,16 @@
 
 Self-hosted, MIT-licensed workflow automation. Each integration is a JSON manifest.
 
-Check the current release status at https://github.com/tanzir71/trigloop/blob/main/PROGRESS.md before installing. The container and MCP service are under development.
-Docker target: docker run -p 4000:4000 trigloop/trigloop
-Agent setup for Claude Code, Codex and Cursor: use a scoped token and an MCP stdio client.
+Install from source with Docker Compose:
+git clone https://github.com/tanzir71/trigloop.git
+cd trigloop
+docker compose up --build -d
+
+The local demo binds to http://localhost:4000. Have the user sign in and create a scoped token in Settings → API tokens. Use TRIGLOOP_TOKEN from the client's environment. Do not ask for it in chat or include it in source files.
+Streamable HTTP: http://localhost:4000/mcp with an Authorization bearer header.
+Stdio from the checkout after pnpm install --frozen-lockfile: pnpm --silent mcp --url http://localhost:4000
+Client setup: https://tanzir71.github.io/trigloop/docs/agent-quickstart/
+Self-hosting: https://tanzir71.github.io/trigloop/docs/self-hosting/
 Manifest reference: https://tanzir71.github.io/trigloop/docs/manifest-spec/
 Tool reference: https://tanzir71.github.io/trigloop/agents/
 OpenAPI on the running instance: http://localhost:4000/api/openapi.json
@@ -21,24 +28,331 @@ Never request a user's credentials. Return a human approval link for connections
 - GitHub https://tanzir71.github.io/trigloop/integrations/github/
 - MockCRM https://tanzir71.github.io/trigloop/integrations/mockcrm/
 
- (`@trigloop/mcp`)
-Tools are generated from a typed table that wraps `@trigloop/client`. Names and descriptions are written for models (say what each does, when to use it, and what to do next):
+## MCP tools
+- health — Check the API version and integration count.
+- get_account — Check which workspace and token scopes are available.
+- get_workspace — Check whether activation requires a human decision.
+- list_integrations — Discover integration IDs before choosing a trigger or action.
+- get_integration — Inspect a manifest, visible operations, inputs and samples.
+- validate_manifest — Check a draft integration. Correct the JSON pointer errors before installation.
+- create_integration — Install a new integration or return an approval link to the human.
+- list_connections — Find available account IDs without viewing credentials.
+- request_connection — Ask the human to connect or reconnect an account. Share the URL and poll get_approval. Never ask for credentials.
+- test_connection — Check that a saved connection works without reading its credentials.
+- get_dynamic_options — Fetch a page of choices using the operation key and current inputs.
+- get_dynamic_fields — Resolve the fields required for a dependent configuration.
+- list_workflows — List workflows and their latest status before editing.
+- create_workflow — Create a disabled draft. Pass the returned id to update_workflow.
+- get_workflow — Inspect the current definition and workflow version.
+- update_workflow — Save a complete trigger and ordered steps in a disabled draft. Use template paths for earlier outputs.
+- delete_workflow — Permanently remove the workflow and its run history.
+- test_trigger — Get the latest event, poll once, or simulate a schedule. Webhooks can wait up to 30 seconds.
+- test_step — Exercise one saved step using earlier test data or samples. A write can change remote data.
+- enable_workflow — Request activation. Return any approval URL to the human before proceeding.
+- disable_workflow — Stop new trigger events before changing a workflow.
+- list_runs — List recent runs of a workflow, optionally by status.
+- get_run — Inspect redacted step attempts, errors and outputs for one run.
+- replay_run — Repeat an event with the current workflow. Writes can repeat.
+- redrive_run — Resume a dead job at its checkpoint, without repeating completed steps.
+- get_approval — Poll for a human decision. Set wait to a maximum of 30 seconds.
+- list_audit — Review recent workspace activity, optionally filtered by actor.
+- list_actions — List callable integration actions and available connection IDs.
+- get_manifest_schema — Get the v1 JSON Schema for integration authors.
+- get_manifest_spec — Read the authoring contract before drafting a manifest.
+- get_openapi — Inspect the REST contract and operation IDs.
 
-| Tool | API |
-|---|---|
-| `list_integrations` / `get_integration` | integrations list / detail (manifest, field specs) |
-| `validate_manifest` / `create_integration` | validate a draft manifest (returns JSON-path errors) / write it to `INTEGRATIONS_DIR` and reload the registry (needs `build`; off unless `TRIGLOOP_ALLOW_AGENT_INTEGRATIONS=true`) |
-| `list_connections` / `request_connection` / `test_connection` | connections list (no secrets) / create a `connection.create` approval and return its URL / test |
-| `get_dynamic_options` | run `dynamicOptions` for a field |
-| `create_workflow` / `get_workflow` / `update_workflow` / `delete_workflow` | workflow CRUD (definition validated exactly as in the UI) |
-| `test_trigger` / `test_step` | trigger test / single-step test with prior outputs |
-| `enable_workflow` / `disable_workflow` | enable (returns an approval URL unless allowed) / disable |
-| `list_runs` / `get_run` / `replay_run` | runs |
-| `get_approval` | approval status |
+Additional action tools are generated from installed manifests and available accounts. Use list_integrations and list_connections before testing. Step tests can have side effects.
 
-**Integration actions as tools.** Besides the platform tools above, the MCP server exposes every non-hidden action with `agent.exposeAsTool !== false` for each `ok` connection, as `<integrationId>__<operationKey>` (built by `operationToMcpTool` from doc 03). `read` tools run immediately. `write` tools run immediately for tokens with `run` scope. `destructive` tools always create a `action.run` approval first. Results are redacted like step runs.
+# Quickstart
 
-MCP resources: `trigloop://manifest-schema` (JSON Schema), `trigloop://docs/manifest-spec` (markdown), `trigloop://integrations/{id}`. Prompts: `build_workflow`, `write_integration_from_openapi`.
+Run Trigloop on your computer and send a sample event through the webhook demo. The demo uses a local echo service.
+
+## Start the local services
+
+Install Node.js 22 or newer and pnpm 10. Open a terminal and run the following commands.
+
+```sh
+git clone https://github.com/tanzir71/trigloop.git
+cd trigloop
+pnpm install --frozen-lockfile
+pnpm seed
+pnpm dev
+```
+
+Open [localhost:5173](http://localhost:5173) and sign in as `dev@trigloop.local` with the password from `.data/seed-password`. You can also create an empty workspace with a different email.
+
+## Run the demo
+
+Open **Webhook demo** and enable it. Copy its webhook URL, then replace the placeholder in this command in another terminal.
+
+```sh
+curl -X POST '<webhook-url>' -H 'Content-Type: application/json' \
+  -d '{"name":"Ada Lovelace","email":"ada@example.com"}'
+```
+
+Treat the webhook URL as a secret. Anyone who knows it can submit events.
+
+## Inspect the result
+
+Open **Run history**, select the new run and expand **Make a request**. The mock service echoes `ADA LOVELACE`. Try a different email domain to see the filter stop the workflow.
+
+For a container build, see [Self-host with Docker](/trigloop/docs/self-hosting/). To give an agent access, follow the [agent quickstart](/trigloop/docs/agent-quickstart/).
+
+
+# Self-host with Docker
+
+Docker Compose builds Trigloop from the repository and starts a local demo with SQLite, a worker and a mock service in one container.
+
+## Start the demo
+
+```sh
+git clone https://github.com/tanzir71/trigloop.git
+cd trigloop
+docker compose up --build -d
+docker compose exec trigloop cat /data/seed-password
+```
+
+The last command displays your initial password in the terminal. Sign in at [localhost:4000](http://localhost:4000) as `dev@trigloop.local`. Skip the password command if you supplied `TRIGLOOP_SEED_PASSWORD` before the first start.
+
+Run `docker compose ps` to check container health and `docker compose down` to stop it. The named volumes retain your data and integration manifests.
+
+## Prepare a public host
+
+The supplied Compose configuration binds to loopback. Keep it private. For a production deployment, disable `TRIGLOOP_BOOTSTRAP` and `TRIGLOOP_MOCK`, and configure the [environment settings](https://github.com/tanzir71/trigloop/blob/main/.env.example).
+
+| Variable | Value |
+| --- | --- |
+| `TRIGLOOP_ENCRYPTION_KEY` | 32 random bytes encoded in base64 |
+| `SESSION_SECRET` | A separate random secret of at least 32 characters |
+| `PUBLIC_BASE_URL` | Your external HTTPS origin |
+| `DATA_DIR`, `DATABASE_URL`, `INTEGRATIONS_DIR` | Persistent storage for files, SQLite and manifests |
+
+Put a TLS reverse proxy in front of port 4000. Forward the original host and protocol. Register the public URL with `/oauth/callback` appended for each OAuth provider. Restrict outbound network access to trusted destinations.
+
+## Back up and upgrade
+
+Keep a consistent SQLite backup together with uploaded files and installed manifests. Store the matching encryption key separately. The local demo keeps generated keys in its data volume. Test a restore in isolation before replacing the running image.
+
+
+# Workflows and triggers
+
+A workflow starts with one trigger and continues through an ordered list of steps. Trigloop saves the workflow definition as JSON.
+
+## Choose a trigger
+
+A webhook receives an HTTP request. A schedule starts a run at a chosen time. Polling triggers check an API for new items and record a cursor between checks. Disable the workflow to stop new trigger events.
+
+## Map data between steps
+
+Choose an output in the data picker to insert a path such as `{{trigger.body.email}}` or `{{steps.s2.output.value}}`. A whole-field path preserves the original value type. A path inside a longer string inserts text. Templates use named helpers and data paths.
+
+## Test before enabling
+
+Use a sample event and inspect each step. A test can send real requests or write to a connected service. Use a test account while building. Review credentials and destinations before enabling the workflow.
+
+## Review changes in Git
+
+Save a workflow as a JSON file with a name and definition. See the [demo file](https://github.com/tanzir71/trigloop/blob/main/fixtures/demo.json) for a complete example. Use the [CLI](/trigloop/docs/cli/) to apply it. Exclude keys, webhook URLs and sample customer data from version control.
+
+
+# Runs and retries
+
+Each run records its trigger event, workflow version and step attempts. Use the run log to find the step that stopped a workflow.
+
+## Inspect attempts
+
+Open a run and expand a step to compare input, output and timing. For an HTTP action, check the status code and response. Connection secrets are redacted. Literal values you put directly in a request may be recorded.
+
+## Recover safely
+
+The worker checkpoints completed work. It can retry transient failures and resume after a delay. If a process stops during a request that could have side effects, check the provider before repeating an operation marked **unknown**.
+
+## Replay an event
+
+Replay starts a fresh run from the original event using the current definition. Previously successful actions can run again. Check for duplicate writes first. A dead execution job can also be redriven to resume queued work.
+
+## Retention
+
+The default run retention period is 30 days. Set `RUN_RETENTION_DAYS` to change it. Uploaded files expire after seven days.
+
+
+# Add an integration
+
+One JSON file describes an integration’s authentication, fields, operations and sample data. Trigloop uses it to build forms and agent tools.
+
+## Start with an example
+
+Copy the [Notely example](https://github.com/tanzir71/trigloop/blob/main/fixtures/new-integration/manifest.json) to `integrations/notely/manifest.json`. The folder must match the manifest ID. Give each operation a stable key.
+
+## Connect an account
+
+Define credential fields in `auth.fields`, mark secret values and use `auth.apply` to attach them to requests. Set a safe read operation for `auth.test`. Never save real credentials in a manifest.
+
+## Validate and install
+
+```sh
+pnpm validate:integrations
+```
+
+Correct errors at the JSON paths shown, then restart the API and worker. Open Integrations to inspect the generated form and use the mock service for the first test. Explore [installed examples](/trigloop/integrations/) or download the [JSON Schema](/trigloop/schema/manifest-v1.json).
+
+
+# Agent quickstart
+
+Connect a client to your own instance, give it a scoped token and ask it to build a disabled workflow for review.
+
+## Before you connect
+
+Follow the [quickstart](/trigloop/docs/) and leave the API running. Create a token under **Settings → API tokens**. Supply it as `TRIGLOOP_TOKEN` in your client's environment. Keep it out of prompts, source files and shared configuration.
+
+## Claude Code
+
+Run this from the Trigloop checkout after installing dependencies. Open Claude Code in the same directory and make sure the server process inherits the token.
+
+```sh
+claude mcp add trigloop -- pnpm --silent mcp --url http://localhost:4000
+```
+
+For a checkout elsewhere, set the command to `pnpm --dir /absolute/path/to/trigloop --silent mcp --url http://localhost:4000`. See the [Claude Code MCP guide](https://code.claude.com/docs/en/mcp) for environment settings.
+
+## Other clients
+
+### Codex
+
+Add the following to [Codex configuration](https://developers.openai.com/codex/mcp/) in `~/.codex/config.toml`.
+
+```toml
+[mcp_servers.trigloop]
+url = "http://localhost:4000/mcp"
+bearer_token_env_var = "TRIGLOOP_TOKEN"
+```
+
+### Cursor
+
+Merge the entry below into your [local MCP configuration](https://cursor.com/docs/context/mcp).
+
+```json
+{
+  "mcpServers": {
+    "trigloop": {
+      "url": "http://localhost:4000/mcp",
+      "headers": { "Authorization": "Bearer ${env:TRIGLOOP_TOKEN}" }
+    }
+  }
+}
+```
+
+### VS Code
+
+Use **MCP: Add Server** from the command palette. Select HTTP, enter `http://localhost:4000/mcp` and name the server `trigloop`. Configure the Authorization header as a bearer token using a private input in your [user configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+
+## Try a prompt
+
+> List my integrations. Draft a disabled workflow that receives a webhook, filters out emails outside example.com and formats the name in uppercase. Show me a sample test result and send me an approval link before enabling it.
+
+Review destinations and side effects in your browser. Enter connection credentials only on your own instance. See the [tool reference](/trigloop/agents/#tools).
+
+
+# MCP server
+
+The MCP server exposes workflow operations and integration actions through Streamable HTTP and standard input and output.
+
+## Choose a transport
+
+Send MCP requests to `/mcp` on the running instance. Include an Authorization bearer header on every request. Use HTTPS outside localhost. For stdio, start this command from the checkout with `TRIGLOOP_TOKEN` set.
+
+```sh
+pnpm --silent mcp --url http://localhost:4000
+```
+
+## Discover tools
+
+The [reference](/trigloop/agents/#tools) lists the platform tools. Connected accounts provide additional tools named after the integration and action. Select a connection ID when more than one account is available. Destructive actions return an approval link.
+
+## Read resources
+
+| URI | Contents |
+| --- | --- |
+| `trigloop://manifest-schema` | JSON Schema for integration manifests |
+| `trigloop://docs/manifest-spec` | Markdown authoring reference |
+| `trigloop://integrations/{id}` | Installed manifest |
+
+Use the `build_workflow` prompt for a guided start. When a tool returns an approval link, share it with the account owner and check the decision using `get_approval`.
+
+
+# CLI
+
+The Trigloop CLI uses the same REST API as the editor. Run it from the checkout with a scoped token in TRIGLOOP_TOKEN.
+
+## Check your connection
+
+```sh
+pnpm --silent trigloop doctor --json
+pnpm --silent trigloop integrations ls --json
+pnpm --silent trigloop workflows ls --json
+```
+
+The default origin is `http://localhost:4000`. Set `TRIGLOOP_URL` to use a different instance. The optional `login` command saves credentials on the local machine. Use it only on a trusted device.
+
+## Apply a workflow
+
+```sh
+pnpm --silent trigloop workflows apply fixtures/demo.json --json
+```
+
+A file with an existing workflow ID updates that workflow. Omit the ID to create a new one. Replace the example ID below with the value from the response.
+
+```sh
+pnpm --silent trigloop workflows test WORKFLOW_ID --json
+pnpm --silent trigloop workflows enable WORKFLOW_ID --json
+pnpm --silent trigloop runs ls WORKFLOW_ID --json
+```
+
+Test steps can call real services. Review each request before testing. If activation returns an approval link, open it in a signed-in browser.
+
+## Validate a manifest
+
+```sh
+pnpm --silent trigloop integrations validate fixtures/new-integration/manifest.json --json
+```
+
+Use `integrations install` with the same path to request installation after validation.
+
+
+# API tokens
+
+Issue a separate API token to each client so you can control access and identify requests in the audit log.
+
+## Create a token
+
+In **Settings → API tokens**, choose a name and the minimum scopes the client needs. Copy the token once into your secret manager. If you lose it, revoke it and issue another.
+
+| Scope | Typical use |
+| --- | --- |
+| `read` | Inspect workflows, integrations and run logs |
+| `build` | Edit workflows and request connections |
+| `run` | Test actions, start runs and request activation |
+
+## Approve changes
+
+Connection credentials are entered in the signed-in browser. Workflow activation requires human approval by default. The request applies to one reviewed version and expires after 24 hours. Destructive actions require separate approval.
+
+## Audit and revoke
+
+Filter **Settings → Audit log** by actor. Check last use in **API tokens**, then revoke any token you no longer need. A revoked token receives HTTP 401. A missing scope returns HTTP 403.
+
+
+# llms.txt
+
+The static site and each running instance provide plain-text entry points for agent clients.
+
+## Public references
+
+The [short guide](/trigloop/llms.txt) includes installation instructions, the integration directory and the platform tool list. The [full guide](/trigloop/llms-full.txt) also contains the authoring reference and documentation.
+
+## Instance discovery
+
+Read `/llms.txt` on your Trigloop server for local discovery. Sign in or use a scoped bearer token to fetch `/api/openapi.json` and `/api/schema/manifest.json`. Never send a token to the public documentation site.
 
 
 # 03: Integration manifest (FROZEN CONTRACT)
