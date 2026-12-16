@@ -77,7 +77,7 @@ function signingKey(ctx: Context, definition: Draft) {
   if (op?.kind === 'webhook' && op.verify && op.verify.secretField !== '$subscription')
     return op.verify.secretField
 }
-function recover(ctx: Context, row: Workflow, def: Draft) {
+export function recover(ctx: Context, row: Workflow, def: Draft) {
   const key = signingKey(ctx, def)
   if (key && def.trigger && secretPlaceholder.safeParse(def.trigger.inputs[key]).success) {
     const state = ctx.store.db

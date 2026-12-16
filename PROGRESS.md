@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current milestone: **M5**. Last green tag: **m4**
+Current milestone: **M6**. Last green tag: **m5**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
@@ -8,8 +8,8 @@ Current milestone: **M5**. Last green tag: **m4**
 | M1 Schema core | ✅ | m1 | [c3baa6d](https://github.com/tanzir71/trigloop/commit/m1) | 2026-12-16 |
 | M2 UI primitives | ✅ | m2 | [6c80c3b](https://github.com/tanzir71/trigloop/commit/m2) | 2026-12-16 |
 | M3 Schema renderer | ✅ | m3 | [495580f](https://github.com/tanzir71/trigloop/commit/m3) | 2026-12-16 |
-| M4 Persistence and API | ✅ | m4 | [m4](https://github.com/tanzir71/trigloop/commit/m4) | 2026-12-16 |
-| M5 Execution engine and worker | ⬜ | | | |
+| M4 Persistence and API | ✅ | m4 | [3b6b247](https://github.com/tanzir71/trigloop/commit/m4) | 2026-12-16 |
+| M5 Execution engine and worker | ✅ | m5 | [m5](https://github.com/tanzir71/trigloop/commit/m5) | 2026-12-16 |
 | M6 Triggers | ⬜ | | | |
 | M7 Generic web app | ⬜ | | | |
 | M8 Accounts and OAuth2 | ⬜ | | | |
@@ -74,8 +74,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M4 — persistence and API (2026-12-16)
 
-- Tag [m4](https://github.com/tanzir71/trigloop/commit/m4)
+- Tag [3b6b247](https://github.com/tanzir71/trigloop/commit/m4)
 - Added SQLite migrations, encrypted connections, leased jobs, API scopes and audit records, OpenAPI, manifest-driven operations and an offline mock service.
 - Tests — 112 passing tests, including concurrent leases and API integration checks. Full local gate passed.
 - Decisions — See DECISIONS #7.
 - Known gaps — Development auto-login remains until M8. Trigger activation follows in M6.
+
+### M5 — execution engine and worker (2026-12-16)
+
+- Tag [m5](https://github.com/tanzir71/trigloop/commit/m5)
+- Implemented declarative and built-in actions, paginated requests, file handling, safe crash recovery, deferred retries, run inspection, replay and redrive.
+- Tests — 135 passing tests including simulated process failure, retry timing, echo redaction and file round-trips. Full local gate passed.
+- Decisions — See DECISIONS #8.
+- Known gaps — OAuth refresh follows in M8.

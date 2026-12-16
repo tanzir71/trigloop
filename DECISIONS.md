@@ -55,3 +55,10 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - Generate development secrets once in the ignored .data directory. Production always requires explicit keys. Bind the mock service to loopback.
 - OpenAPI operation metadata carries a required scope. Credential and token management require a human session. Only the development bootstrap grants an implicit local session pending M8.
 - HTTP connection checks and option requests share an initial request implementation with the next milestone.
+
+## #8: Resume, pagination and test outputs (2026-12-16, M5)
+
+- Commit a completed step and the next pointer in the same lease-checked transaction. Defer the existing job for delays and long Retry-After values to preserve the deduplication key. Reuse the original attempt and idempotency key after a crash during a retry-safe call.
+- Never follow a pagination link to a new origin. Bound responses to 10 MiB before parsing. Treat binary downloads and attachments as workspace file references.
+- Keep the last test output in a bounded one-hour memory cache keyed by the workflow and its preceding definition, so configuring the next step does not discard earlier tests. A process restart falls back to manifest samples.
+- Agents may test reads and run authorized writes. Destructive tests require approval. Agents can replay only enabled workflows, so replay cannot be used to bypass activation.

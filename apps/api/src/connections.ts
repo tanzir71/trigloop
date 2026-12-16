@@ -48,10 +48,14 @@ function validate(m: IntegrationManifest, input: Values, previous: Values = {}) 
     ...data,
   })
 }
-async function test(m: IntegrationManifest, connection: Values) {
+async function test(
+  m: IntegrationManifest,
+  connection: Values,
+  access?: import('@trigloop/engine').HttpArgs['access'],
+) {
   try {
     if ('test' in m.auth && m.auth.test)
-      await request({ manifest: m, operation: m.auth.test, connection, inputs: {} })
+      await request({ manifest: m, operation: m.auth.test, connection, inputs: {}, access })
     return { ok: true, status: 'ok' as const, message: 'Connection verified' }
   } catch (e) {
     return {
@@ -178,7 +182,11 @@ export function connectionRoutes(ctx: Context) {
     { schema: { ...meta('testConnection', 'Verify a stored connection', 'build'), params } },
     async (req) => {
       const row = need(store.connection(workspace(req), req.params.id))
-      const result = await test(manifest(registry, row.integrationId), store.decrypt(row))
+      const result = await test(manifest(registry, row.integrationId), store.decrypt(row), {
+        store,
+        workspaceId: workspace(req),
+        connectionId: row.id,
+      })
       db.update(connections)
         .set({ status: result.status, lastTestedAt: Date.now() })
         .where(where(workspace(req), row.id))

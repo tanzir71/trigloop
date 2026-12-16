@@ -16,6 +16,7 @@ import { ApiError, meta } from './context'
 import { auth } from './auth'
 import { integrationRoutes } from './integrations'
 import { connectionRoutes } from './connections'
+import { runRoutes, TestOutputs } from './runs'
 import { workflowRoutes } from './workflows'
 
 export async function createServer(config = loadConfig()) {
@@ -53,15 +54,13 @@ export async function createServer(config = loadConfig()) {
       reported.validation ||
       (reported.statusCode && reported.statusCode < 500)
     )
-      return res
-        .code(reported.statusCode ?? 400)
-        .send({
-          error: {
-            code: 'VALIDATION',
-            message: 'Invalid request',
-            details: e instanceof ZodError ? issues(e) : undefined,
-          },
-        })
+      return res.code(reported.statusCode ?? 400).send({
+        error: {
+          code: 'VALIDATION',
+          message: 'Invalid request',
+          details: e instanceof ZodError ? issues(e) : undefined,
+        },
+      })
     return res
       .code(500)
       .send({ error: { code: 'INTERNAL', message: 'Request could not be completed' } })
@@ -86,6 +85,8 @@ export async function createServer(config = loadConfig()) {
   integrationRoutes(ctx)
   connectionRoutes(ctx)
   workflowRoutes(ctx)
+  const tests = new TestOutputs()
+  runRoutes(ctx, tests)
   await app.ready()
   return ctx
 }

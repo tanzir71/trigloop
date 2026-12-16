@@ -45,7 +45,12 @@ export function redact<T>(value: T, secrets: unknown = []): T {
     if (Array.isArray(v)) return v.map(scrub)
     if (v && typeof v === 'object')
       return Object.fromEntries(
-        Object.entries(v).map(([k, x]) => [mask(k), sensitive.test(k) ? '[redacted]' : scrub(x)]),
+        Object.entries(v).map(([k, x]) => [
+          mask(k),
+          sensitive.test(k) || (k === 'value' && sensitive.test(String((v as Values).key)))
+            ? '[redacted]'
+            : scrub(x),
+        ]),
       )
     return v
   }

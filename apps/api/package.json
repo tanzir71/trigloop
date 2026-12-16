@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@trigloop/mock-service": "workspace:*",
-    "@apidevtools/swagger-parser": "^12.1.0"
+    "@apidevtools/swagger-parser": "^12.1.0",
+    "@trigloop/worker": "workspace:*"
   }
 }

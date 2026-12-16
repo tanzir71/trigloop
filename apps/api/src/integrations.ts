@@ -86,24 +86,29 @@ export function integrationRoutes({ app, registry, store }: Context) {
           ? undefined
           : need(store.connection(workspace(req), connectionId ?? ''))
       if (connection && connection.integrationId !== m.id) invalid('Incompatible connection')
-      const { output } = await request({
+      const { output, nextCursor } = await request({
         manifest: m,
         operation: action.operation,
         inputs,
         connection: connection && store.decrypt(connection),
         scope: { options: { search, cursor } },
+        singlePage: true,
+        cursor,
+        access: { store, workspaceId: workspace(req), connectionId },
       })
-      const list = getPath(output, spec.itemsPath)
+      const list = Array.isArray(output) ? output : getPath(output, spec.itemsPath)
       if (!Array.isArray(list)) return invalid('Expected an array of options')
       const items = list.map((v) => ({
         value: String(getPath(v, spec.valuePath)),
         label: String(getPath(v, spec.labelPath)),
         description: spec.descriptionPath ? String(getPath(v, spec.descriptionPath)) : undefined,
       }))
-      return spec.nextCursorPath || fieldKey
+      return nextCursor || spec.nextCursorPath || fieldKey
         ? {
             items,
-            nextCursor: spec.nextCursorPath ? getPath(output, spec.nextCursorPath) : undefined,
+            nextCursor:
+              nextCursor ??
+              (spec.nextCursorPath ? getPath(output, spec.nextCursorPath) : undefined),
           }
         : items
     },

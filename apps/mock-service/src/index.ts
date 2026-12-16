@@ -104,6 +104,9 @@ export function mockService() {
     query: req.query,
     body: req.body,
   }))
+  app.get('/file', (_req, res) =>
+    res.type('application/octet-stream').send(Buffer.from('an offline file')),
+  )
   app.post('/login', () => ({ token: 'mock-session-token', expiresIn: 3600 }))
   app.get('/flaky', (req, res) => {
     const q = Query.parse(req.query),
@@ -115,7 +118,10 @@ export function mockService() {
     const key = 'rate:' + Query.parse(req.query).key
     if (calls.has(key)) return { ok: true }
     calls.set(key, 1)
-    return res.code(429).header('Retry-After', '2').send({ ok: false })
+    return res
+      .code(429)
+      .header('Retry-After', Query.parse(req.query).wait ?? '2')
+      .send({ ok: false })
   })
   app.post('/webhooks', (req) => {
     const id = 'w_' + ++counter
