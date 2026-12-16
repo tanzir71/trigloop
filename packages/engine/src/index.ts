@@ -1,4 +1,5 @@
 export * from './http'
+export * from './oauth'
 export * from './execute'
 export * from './events'
 export * from './triggers'

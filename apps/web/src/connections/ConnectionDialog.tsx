@@ -65,6 +65,24 @@ export function Credentials({ m, existing, close, onSave }: { m: IntegrationMani
   const [result, show] = useState<{ ok: boolean; message: string }>()
   const task = useTask(),
     cache = useQueryClient()
+  if (m.auth.type === 'oauth2') {
+    const params = new URLSearchParams({ label, returnTo: location.pathname })
+    if (existing) params.set('connectionId', existing.id)
+    return (
+      <Stack>
+        <Field label="Connection name">
+          <TextInput value={label} onChange={(e) => rename(e.target.value)} />
+        </Field>
+        <Button
+          disabled={!label.trim()}
+          onClick={() => location.assign('/api/oauth/' + m.id + '/start?' + params)}
+        >
+          {existing ? 'Reconnect with ' : 'Connect with '}
+          {m.name}
+        </Button>
+      </Stack>
+    )
+  }
   const test = () =>
     task.run(async () => {
       const saved = existing && JSON.stringify(values) === JSON.stringify(existing.values)

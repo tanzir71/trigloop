@@ -1,3 +1,4 @@
+import { mockOAuth } from './oauth'
 import Fastify from 'fastify'
 import { createHmac } from 'node:crypto'
 import { z } from 'zod'
@@ -24,7 +25,9 @@ export function mockService() {
     { parseAs: 'string' },
     (_req, body, done) => done(null, Object.fromEntries(new URLSearchParams(String(body)))),
   )
+  const resetOAuth = mockOAuth(app)
   app.post('/__reset', () => {
+    resetOAuth()
     for (const m of [contacts, keys, hooks, calls]) m.clear()
     last = counter = 0
     return { ok: true }

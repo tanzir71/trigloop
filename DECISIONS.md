@@ -76,3 +76,9 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - The global Runs link opens the most recently updated workflow with a workflow selector. The workflow-specific route preserves cursor pagination. Ask before replaying since replay may repeat writes.
 - Resolve dynamic form fields through a scoped read operation. Treat a webhook verification field as a secret in configuration, based on the manifest's verification descriptor.
 - Run the browser smoke against the local development processes and the mock service. Keep production E2E and the new integration proof in M9.
+
+## #11: Accounts and OAuth (2026-12-16, M8)
+
+- Replace all implicit sessions, including test fixtures, with real signup or login. Hash passwords with Argon2id, sign a random cookie, store only its digest and expire it after 30 days. Reject cross-site mutations from browsers.
+- Keep the offline OAuth provider manifest under fixtures. Require HTTPS except for local loopback tests. Use PKCE unless the provider explicitly opts out. Bind single-use authorization state to its workspace and limit redirects to local product pages.
+- Seed a disabled demo from fixtures/demo.json. Use TRIGLOOP_SEED_PASSWORD if set, otherwise generate the initial password once in DATA_DIR/seed-password with restrictive permissions. Re-running the seed preserves existing passwords and workflows.

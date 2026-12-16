@@ -9,9 +9,11 @@ import {
   CopyButton,
   Inline,
 } from '@trigloop/ui'
+import { SignOut, type Account } from './Account'
 import { useData } from '../api'
 import { Pending } from '../shared'
 export function Settings({ theme, cycle }: { theme: string; cycle: () => void }) {
+  const account = useData<Account>('/auth/me')
   const health = useData<{ version: string }>('/health')
   const url = location.origin + '/api'
   return (
@@ -20,7 +22,14 @@ export function Settings({ theme, cycle }: { theme: string; cycle: () => void })
       <Card>
         <CardBody>
           <Section title="Account">
-            <p>Local development workspace</p>
+            {account.data ? (
+              <Inline className="tl-between">
+                {account.data.email}
+                <SignOut />
+              </Inline>
+            ) : (
+              <Pending error={account.error} />
+            )}
           </Section>
         </CardBody>
       </Card>

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "trigger": {
+    "id": "trigger",
+    "integrationId": "core.webhook",
+    "operationKey": "catch",
+    "inputs": {}
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "integrationId": "core.filter",
+      "operationKey": "only_continue_if",
+      "inputs": {
+        "condition": {
+          "field": "{{trigger.body.email}}",
+          "op": "endsWith",
+          "value": "@example.com"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "integrationId": "core.formatter",
+      "operationKey": "transform",
+      "inputs": {
+        "transform": "text.upper",
+        "value": "{{trigger.body.name}}"
+      }
+    },
+    {
+      "id": "s3",
+      "integrationId": "core.http",
+      "operationKey": "request",
+      "inputs": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4100/echo",
+        "bodyType": "json",
+        "jsonBody": {
+          "name": "{{steps.s2.output.value}}",
+          "email": "{{trigger.body.email}}"
+        }
+      }
+    }
+  ]
+}

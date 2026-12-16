@@ -1,0 +1,55 @@
+{
+  "manifestVersion": 1,
+  "id": "mockoauth",
+  "name": "Local OAuth",
+  "version": "1.0.0",
+  "description": "Offline OAuth2 account fixture.",
+  "category": "developer",
+  "baseUrl": "http://127.0.0.1:4100",
+  "auth": {
+    "type": "oauth2",
+    "oauth2": {
+      "authorizeUrl": "http://127.0.0.1:4100/oauth/authorize",
+      "tokenUrl": "http://127.0.0.1:4100/oauth/token",
+      "refreshUrl": "http://127.0.0.1:4100/oauth/refresh",
+      "tokenParams": {
+        "audience": "local"
+      },
+      "tokenRequestAuth": "basic",
+      "pkce": true,
+      "refresh": true,
+      "clientIdEnv": "MOCK_CLIENT_ID",
+      "clientSecretEnv": "MOCK_CLIENT_SECRET",
+      "scopes": ["read", "contacts"],
+      "accountInfo": {
+        "operation": {
+          "method": "GET",
+          "url": "/oauth/account"
+        },
+        "labelPath": "name"
+      }
+    },
+    "test": {
+      "method": "GET",
+      "url": "/oauth/account"
+    }
+  },
+  "triggers": [],
+  "actions": [
+    {
+      "key": "account",
+      "name": "Account",
+      "description": "Read account name",
+      "inputs": [],
+      "kind": "http",
+      "operation": {
+        "method": "GET",
+        "url": "/oauth/account"
+      },
+      "agent": {
+        "classification": "read",
+        "idempotent": true
+      }
+    }
+  ]
+}

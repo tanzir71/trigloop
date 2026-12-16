@@ -1,3 +1,29 @@
+.account {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.account > .tl-stack {
+  width: min(100%, 420px);
+}
+.account .tl-card {
+  box-shadow: var(--shadow-card);
+}
+.account h1 {
+  font-weight: 600;
+  letter-spacing: -0.034em;
+  font-size: 26px;
+}
+.account .tl-logo {
+  gap: 10px;
+  font-size: 24px;
+}
+.account .tl-inline {
+  font-size: 14px;
+}
 .tl-shell main {
   overflow-wrap: anywhere;
 }

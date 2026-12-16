@@ -113,6 +113,9 @@ importers:
       fastify-type-provider-zod:
         specifier: 4.0.2
         version: 4.0.2(fastify@5.12.10)(zod@3.25.76)
+      oauth4webapi:
+        specifier: ^3.8.2
+        version: 3.8.9
       ulid:
         specifier: ^3.0.1
         version: 3.0.2
@@ -282,6 +285,9 @@ importers:
       drizzle-orm:
         specifier: ^0.44.7
         version: 0.44.7(@types/better-sqlite3@7.6.13)(better-sqlite3@12.11.1)
+      oauth4webapi:
+        specifier: ^3.8.2
+        version: 3.8.9
       ulid:
         specifier: ^3.0.1
         version: 3.0.2
@@ -4071,6 +4077,9 @@ packages:
 
   nwsapi@2.2.28:
     resolution: {integrity: sha512-IlVB7OS7qrOsVYlpnFIkETjMwT9jwvmocJmmM+GZU/PAB3uGi9Ezd7vcWhWBUnSc0ya4ppmQITOyP1ez9gg8cg==}
+
+  oauth4webapi@3.8.9:
+    resolution: {integrity: sha512-gyn4jpaxyYFm1epl3mwqc1sFShLjT9eq/63JW+Nvk286Lz6FC72pVv/SyhJHxo+sQiHEcjIHs4TtFKX/+Md07A==}
 
   ofetch@1.5.1:
     resolution: {integrity: sha512-2W4oUZlVaqAPAil6FUg/difl6YhqhUR7x2eZY4bQCko22UXg3hptq9KLQdqFClV+Wu85UX7hNtdGTngi/1BxcA==}
@@ -8815,6 +8824,8 @@ snapshots:
       boolbase: 1.0.0
 
   nwsapi@2.2.28: {}
+
+  oauth4webapi@3.8.9: {}
 
   ofetch@1.5.1:
     dependencies:

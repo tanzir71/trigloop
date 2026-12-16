@@ -18,7 +18,8 @@
     "e2e": "playwright test",
     "format": "prettier --write .",
     "site:build": "pnpm --filter @trigloop/site build",
-    "site:dev": "pnpm --filter @trigloop/site dev"
+    "site:dev": "pnpm --filter @trigloop/site dev",
+    "seed": "tsx apps/api/src/seed.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

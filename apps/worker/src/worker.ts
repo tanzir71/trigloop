@@ -1,7 +1,17 @@
 import { unlinkSync } from 'node:fs'
 import { and, eq, lt, sql } from 'drizzle-orm'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { files, jobs, runs, triggerEvents, id, type Store, type Job } from '@trigloop/db'
+import {
+  files,
+  jobs,
+  sessions,
+  oauthStates,
+  runs,
+  triggerEvents,
+  id,
+  type Store,
+  type Job,
+} from '@trigloop/db'
 import { tick, triggerJobs, type Runtime } from '@trigloop/engine'
 import { runWorkflow, type WorkerOptions } from './run'
 export const types = ['run.execute', 'maintenance.prune', ...triggerJobs]
@@ -17,6 +27,8 @@ export function prune(store: Store) {
     }
     db.delete(files).where(eq(files.id, row.id)).run()
   }
+  db.delete(sessions).where(lt(sessions.expiresAt, now)).run()
+  db.delete(oauthStates).where(lt(oauthStates.expiresAt, now)).run()
   db.delete(runs).where(lt(runs.finishedAt, cutoff)).run()
   db.delete(triggerEvents)
     .where(

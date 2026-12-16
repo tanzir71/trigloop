@@ -13,6 +13,7 @@ import { IntegrationRegistry } from '@trigloop/schema/registry'
 import { manifestJsonSchema, issues } from '@trigloop/schema'
 import { loadConfig, Store } from '@trigloop/db'
 import { ApiError, meta } from './context'
+import { oauthRoutes } from './oauth'
 import { auth } from './auth'
 import { integrationRoutes } from './integrations'
 import { connectionRoutes } from './connections'
@@ -73,6 +74,7 @@ export async function createServer(config = loadConfig()) {
   })
   const ctx = { app, store, registry }
   auth(ctx)
+  oauthRoutes(ctx)
   app.get(
     '/api/health',
     { schema: meta('health', 'Check the API and integration count', 'public') },

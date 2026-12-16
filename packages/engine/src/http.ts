@@ -1,3 +1,4 @@
+import { freshConnection } from './oauth'
 import { acquire, multipart, readBody, type Access } from './transport'
 import { fetch, Headers, type FormData } from 'undici'
 import {
@@ -215,6 +216,13 @@ export async function request(options: HttpArgs, warnings: string[] = []) {
   let cursor = args.cursor,
     origin: string | undefined,
     refreshed = false
+  if (auth.type === 'oauth2' && !args.skipAuth && args.connection) {
+    try {
+      args.connection = await freshConnection(auth.oauth2, args.connection, args.access)
+    } catch {
+      throw new HttpFailure('OAuth authorization expired. Reconnect the account.', 401)
+    }
+  }
   const session = args.connection?.session as Values | undefined
   if (
     auth.type === 'session' &&

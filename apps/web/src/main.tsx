@@ -14,6 +14,7 @@ import { Workflow, Layers, Settings as SettingsIcon, Plug, Activity, SunMoon } f
 import { Shell, Logo, SideNav, Stack, Button, Spinner } from '@trigloop/ui'
 import '@trigloop/ui/tokens.css'
 import './app.css'
+import { Guard, SignIn, SignOut } from './routes/Account'
 import { Workflows } from './routes/Workflows'
 import { Editor } from './routes/Editor'
 import { Runs, RunPage } from './routes/Runs'
@@ -44,23 +45,29 @@ function App() {
     setTheme(next)
   }
   return (
-    <Shell
-      sidebar={
-        <Stack gap={28}>
-          <Logo mark={<img alt="" src="/mark.svg" width={32} height={32} />} />
-          <SideNav items={nav} active={'/' + path.split('/')[1]} />
-          <Button variant="ghost" onClick={cycle} iconLeft={<SunMoon size={16} />}>
-            Theme · {theme ?? 'system'}
-          </Button>
-        </Stack>
-      }
-    >
-      <Suspense fallback={<Spinner />}>
-        <Theme.Provider value={{ theme: theme ?? 'system', cycle }}>
-          <Outlet />
-        </Theme.Provider>
-      </Suspense>
-    </Shell>
+    <Guard path={path}>
+      {path === '/login' || path === '/signup' ? (
+        <Outlet />
+      ) : (
+        <Shell
+          sidebar={
+            <Stack gap={28}>
+              <Logo mark={<img alt="" src="/mark.svg" width={32} height={32} />} />
+              <SideNav items={nav} active={'/' + path.split('/')[1]} />
+              <Button variant="ghost" onClick={cycle} iconLeft={<SunMoon size={16} />}>
+                Theme · {theme ?? 'system'}
+              </Button>
+            </Stack>
+          }
+        >
+          <Suspense fallback={<Spinner />}>
+            <Theme.Provider value={{ theme: theme ?? 'system', cycle }}>
+              <Outlet />
+            </Theme.Provider>
+          </Suspense>
+        </Shell>
+      )}
+    </Guard>
   )
 }
 const root = createRootRoute({ component: App })
@@ -70,6 +77,9 @@ function route(path: string, component: () => React.JSX.Element) {
 }
 const useRouteId = () => useParams({ strict: false }).id as string
 const routes = [
+  route('/login', () => <SignIn />),
+  route('/signup', () => <SignIn signup />),
+  route('/logout', () => <SignOut />),
   route('/workflows', Workflows),
   route('/workflows/$id', () => <Editor id={useRouteId()} />),
   route('/workflows/$id/runs', () => <Runs id={useRouteId()} />),

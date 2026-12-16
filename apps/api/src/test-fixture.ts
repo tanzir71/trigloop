@@ -1,16 +1,16 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { loadConfig, randomSecret, workspaces } from '@trigloop/db'
+import { root, loadConfig, randomSecret, workspaces } from '@trigloop/db'
 import { mockService } from '@trigloop/mock-service'
 import { createServer } from './server'
 import type { Values } from '@trigloop/schema'
 
-export async function fixture() {
+export async function fixture(options: { oauth?: boolean; production?: boolean } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'trigloop-api-'))
   const config = loadConfig({
-    NODE_ENV: 'test',
+    NODE_ENV: options.production ? 'production' : 'test',
     DATA_DIR: dir,
     DATABASE_URL: join(dir, 'test.sqlite'),
     TRIGLOOP_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
@@ -18,8 +18,22 @@ export async function fixture() {
   })
   const mock = mockService()
   const baseUrl = await mock.listen({ host: '127.0.0.1', port: 0 })
+  if (options.oauth) {
+    config.INTEGRATIONS_DIR = join(dir, 'integrations')
+    const folder = join(config.INTEGRATIONS_DIR, 'mockoauth')
+    mkdirSync(folder, { recursive: true })
+    const mockManifest = readFileSync(join(root, 'fixtures/oauth/mockoauth/manifest.json'), 'utf8')
+    writeFileSync(
+      join(folder, 'manifest.json'),
+      mockManifest.replaceAll('http://127.0.0.1:4100', baseUrl),
+    )
+  }
   const ctx = await createServer(config)
   const { app, store } = ctx
+  const account = { email: 'owner@example.org', password: randomSecret() }
+  const signup = await app.inject({ method: 'POST', url: '/api/auth/signup', payload: account })
+  if (signup.statusCode !== 200) throw Error('Fixture signup failed')
+  const cookie = signup.headers['set-cookie']!.toString().split(';')[0]
   const ws = store.db.select().from(workspaces).get()!.id
   async function call(
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
@@ -31,7 +45,7 @@ export async function fixture() {
       method,
       url,
       payload,
-      headers: token ? { authorization: 'Bearer ' + token } : {},
+      headers: token ? { authorization: 'Bearer ' + token } : { cookie },
     })
     return { status: response.statusCode, body: response.json<Values>(), text: response.body }
   }
@@ -52,6 +66,8 @@ export async function fixture() {
     mock,
     baseUrl,
     ws,
+    cookie,
+    account,
     call,
     connect,
     create,

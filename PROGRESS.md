@@ -1,6 +1,6 @@
 # PROGRESS
 
-Current milestone: **M8**. Last green tag: **m7**
+Current milestone: **M9**. Last green tag: **m8**
 
 | Milestone | Status | Tag | Commit | Date |
 |---|---|---|---|---|
@@ -11,8 +11,8 @@ Current milestone: **M8**. Last green tag: **m7**
 | M4 Persistence and API | ✅ | m4 | [3b6b247](https://github.com/tanzir71/trigloop/commit/m4) | 2026-12-16 |
 | M5 Execution engine and worker | ✅ | m5 | [008076a](https://github.com/tanzir71/trigloop/commit/m5) | 2026-12-16 |
 | M6 Triggers | ✅ | m6 | [86a959f](https://github.com/tanzir71/trigloop/commit/m6) | 2026-12-16 |
-| M7 Generic web app | ✅ | m7 | [m7](https://github.com/tanzir71/trigloop/commit/m7) | 2026-12-16 |
-| M8 Accounts and OAuth2 | ⬜ | | | |
+| M7 Generic web app | ✅ | m7 | [1695cc7](https://github.com/tanzir71/trigloop/commit/m7) | 2026-12-16 |
+| M8 Accounts and OAuth2 | ✅ | m8 | [m8](https://github.com/tanzir71/trigloop/commit/m8) | 2026-12-16 |
 | M9 Hardening, E2E, extensibility proof | ⬜ | | | |
 | M10 Agent interface (MCP, CLI, approvals) | ⬜ | | | |
 | M11 Site, subpages and GitHub Pages | ⬜ | | | |
@@ -98,8 +98,16 @@ Legend: ⬜ not started · ⏳ in progress · ✅ done · ⚠️ done with gaps
 
 ### M7 — manifest-driven workflow editor and run history (2026-12-16)
 
-- Tag [m7](https://github.com/tanzir71/trigloop/commit/m7)
+- Tag [1695cc7](https://github.com/tanzir71/trigloop/commit/m7)
 - Built the catalog, connection management, editor, testing drawer, autosave, settings and run inspection. Browser smoke in pnpm dev built the webhook → email filter → uppercase formatter → mock HTTP POST journey through the UI. Verified ADA LOVELACE in the response and a successful replay.
 - Tests — 147 passing tests, including MSW route tests for search, credential entry, token insertion and failed attempts. Full local gate passed.
 - Decisions — See DECISIONS #10.
 - Known gaps — M8 replaces the development account and adds OAuth.
+
+### M8 — account sessions and OAuth connections (2026-12-16)
+
+- Tag [m8](https://github.com/tanzir71/trigloop/commit/m8)
+- Added Argon2id accounts, authenticated routes, a local demo seed and generic OAuth2 with PKCE, refresh and reconnect. Verified the seeded login, protected Settings redirect and logout in Chromium.
+- Tests — 150 passing tests including production cookie flags, cross-workspace isolation and an offline OAuth flow. Full local gate passed.
+- Decisions — See DECISIONS #11.
+- Known gaps — The OAuth provider is a test-only fixture.

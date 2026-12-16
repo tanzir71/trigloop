@@ -1,30 +1,21 @@
 import { and, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
-import { users, workspaces, apiTokens, auditLog, hash, randomSecret } from '@trigloop/db'
+import { apiTokens, auditLog, hash, randomSecret } from '@trigloop/db'
 import { type Context, ApiError, scopeSchema, meta, name, params, need, workspace } from './context'
 
-export function auth({ app, store }: Context) {
-  const { db, config } = store
+import { accountRoutes, sessionActor } from './accounts'
+export function auth({ app, store, registry }: Context) {
+  const { db } = store
   const rates = new Map<string, { count: number; until: number }>()
-  const dev =
-    config.NODE_ENV !== 'production'
-      ? store.atomic(() => {
-          const email = 'dev@trigloop.local'
-          let user = db.select().from(users).where(eq(users.email, email)).get()
-          if (!user)
-            user = db.insert(users).values({ email, passwordHash: 'disabled' }).returning().get()
-          let ws = db.select().from(workspaces).where(eq(workspaces.ownerUserId, user.id)).get()
-          if (!ws)
-            ws = db
-              .insert(workspaces)
-              .values({ ownerUserId: user.id, name: 'Development' })
-              .returning()
-              .get()
-          return { userId: user.id, workspaceId: ws.id, scopes: scopeSchema.options }
-        })
-      : undefined
   app.addHook('onRequest', async (req) => {
     const scope = (req.routeOptions.schema as Record<string, unknown> | undefined)?.['x-scope']
+    if (
+      scope !== 'public' &&
+      req.headers['sec-fetch-site'] === 'cross-site' &&
+      !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+      !req.headers.authorization
+    )
+      throw new ApiError(403, 'Cross-site request refused', 'FORBIDDEN')
     if (scope === 'public' || !req.routeOptions.url) return
     const header = req.headers.authorization
     if (header !== undefined) {
@@ -50,8 +41,9 @@ export function auth({ app, store }: Context) {
         throw new ApiError(403, 'Insufficient scope', 'FORBIDDEN')
       db.update(apiTokens).set({ lastUsedAt: Date.now() }).where(eq(apiTokens.id, token.id)).run()
     } else {
-      if (!dev || scope === 'token') throw new ApiError(401, 'Sign in required', 'UNAUTHORIZED')
-      req.actor = dev
+      const actor = sessionActor(store, req)
+      if (!actor || scope === 'token') throw new ApiError(401, 'Sign in required', 'UNAUTHORIZED')
+      req.actor = actor
     }
   })
   app.addHook('onSend', async (req, res, payload) => {
@@ -74,6 +66,7 @@ export function auth({ app, store }: Context) {
     }
     return payload
   })
+  accountRoutes({ app, store, registry })
   app.post(
     '/api/tokens',
     {

@@ -76,6 +76,14 @@ export type Step = Workflow['definition']['steps'][number]
 export type Run = z.infer<typeof run>
 export type RunDetail = z.infer<typeof runDetail>
 
+export class RequestError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch(new URL('/api' + path, window.location.origin), {
     method,
@@ -88,7 +96,10 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     const hint = detail
       ? [detail.path?.join('.') ?? detail.pointer, detail.message].filter(Boolean).join(' · ')
       : ''
-    throw Error([data?.error?.message ?? 'Request failed', hint].filter(Boolean).join(' — '))
+    throw new RequestError(
+      response.status,
+      [data?.error?.message ?? 'Request failed', hint].filter(Boolean).join(' — '),
+    )
   }
   return data
 }
