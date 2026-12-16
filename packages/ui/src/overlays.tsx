@@ -46,8 +46,16 @@ export function Dialog({
     </Modal.Root>
   )
 }
-export function Drawer(p: DialogProps) {
-  return <Dialog {...p} className={cx('tl-drawer', p.className)} />
+export function Drawer(p: DialogProps & { inline?: boolean }) {
+  if (p.inline)
+    return (
+      <div className={cx('tl-inline-drawer', p.className)}>
+        {p.title}
+        {p.children}
+      </div>
+    )
+  const { inline: _inline, ...dialog } = p
+  return <Dialog {...dialog} className={cx('tl-drawer', p.className)} />
 }
 export function ConfirmDialog({
   onConfirm,

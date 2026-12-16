@@ -4,7 +4,10 @@
   "type": "module",
   "private": true,
   "license": "MIT",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tools": "./src/tools.ts"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json --noCheck && esbuild src/bin.ts --bundle --platform=node --target=node22 --format=esm --external:@modelcontextprotocol/sdk/* --external:commander --external:zod --external:openapi-fetch --outfile=dist/bin.js"
   },

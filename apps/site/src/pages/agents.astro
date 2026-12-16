@@ -1,0 +1,121 @@
+---
+import Layout from '../Layout.astro'
+import { Heading, Cards } from '../Home'
+import { Button } from '@trigloop/ui'
+import { Art, Cta } from '../Frame'
+import { tools } from '../catalog'
+import { url } from '../site.mjs'
+
+const command = 'claude mcp add trigloop -- pnpm --silent mcp --url http://localhost:4000'
+const steps = [
+  {
+    title: '1. Paste one prompt',
+    body: 'Your agent reads llms.txt, installs Trigloop with Docker and connects to its MCP server.',
+  },
+  {
+    title: '2. Approve connections',
+    body: 'When a step needs an account, the agent sends you a link. You enter your credentials in Trigloop.',
+  },
+  {
+    title: '3. Review and switch on',
+    body: 'Check the tested steps and their destinations. Approve the reviewed version when you’re ready to run it.',
+  },
+]
+const safety = [
+  {
+    title: 'Scoped API tokens',
+    body: 'Choose what each client can read, build and run. Revoke its token at any time from Settings.',
+  },
+  {
+    title: 'Human-approved credentials',
+    body: 'You sign in through a private approval link. The agent gets a connection ID and can check its status.',
+  },
+  {
+    title: 'Full audit log',
+    body: 'Filter API activity by actor to see which token made a request, when it ran and what it changed.',
+  },
+]
+---
+
+<Layout
+  title="AI workflow automation with MCP | Trigloop"
+  description="Connect Claude Code, Codex, Cursor or VS Code to Trigloop. Browse MCP tools and see how approvals work."
+>
+  <section class="ink subhero agents">
+    <div class="wrap">
+      <div class="chip"><Art name="bullet" size={6} /> MCP server built in</div>
+      <h1>Let your AI agent run your automations</h1>
+      <p>
+        Trigloop ships with an MCP server, a CLI and an OpenAPI spec. Claude Code, Codex, Cursor or
+        any MCP client can install it, build workflows, test steps and watch runs, while you stay in
+        control of every credential.
+      </p>
+      <div class="agent-card">
+        <div>
+          <span><Art name="prompt-terminal" /> Add Trigloop to your agent</span><a
+            href={url('docs/agent-quickstart/')}>Set up the repo and token first →</a>
+        </div>
+        <code>{command}</code>
+        <div>
+          <Button data-copy={command} size="lg" aria-live="polite">Copy command</Button><a
+            href={url('docs/agent-quickstart/#other-clients')}
+            >Other clients: Codex, Cursor, VS Code →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap slice">
+    <Heading
+      eyebrow="How it works"
+      title="From prompt to running workflow"
+      body="Your agent does the clicking. You approve what matters."
+    /><Cards items={steps} icons={['prompt-terminal', 'nav-key', 'check']} />
+  </section>
+  <div class="white">
+    <section id="tools" class="wrap slice">
+      <Heading
+        eyebrow="MCP tools"
+        title="Everything in the UI, available to agents"
+        body="These tools come from the MCP server. Your connections add more actions. Account access, credentials and approvals stay in the browser."
+      />
+      <div class="comparison tools" tabindex="0" role="region" aria-label="MCP tool reference">
+        <table>
+          <thead
+            ><tr
+              ><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col"
+                >Required inputs</th
+              ></tr
+            ></thead
+          >
+          <tbody
+            >{
+              tools.map(({ name, description, inputSchema }) => (
+                <tr>
+                  <>
+                    <th scope="row">
+                      <code>{name}</code>
+                    </th>
+                    <td>{description}</td>
+                    <td>
+                      <code>{inputSchema.required.join(', ') || '—'}</code>
+                    </td>
+                  </>
+                </tr>
+              ))
+            }</tbody>
+        </table>
+      </div>
+      <small
+        >See the <a href={url('docs/mcp-server/')}>MCP server guide</a> for transports, resources and
+        integration actions.</small
+      >
+    </section>
+  </div>
+  <section class="wrap slice">
+    <Heading eyebrow="Security" title="Agents get power, not your passwords" /><Cards
+      items={safety}
+      icons={['shield', 'nav-key', 'list']}
+    />
+  </section>
+  <Cta />
+</Layout>

@@ -154,3 +154,16 @@ pnpm e2e
 ```
 
 The browser suite runs a built app with an isolated database and mock service on ports 46101 and 46102. Run `pnpm site:dev` for the separate static site. See [CONTRIBUTING.md](CONTRIBUTING.md) for sign-off instructions and [DECISIONS.md](DECISIONS.md) for engineering choices.
+
+### Website
+
+Build the [static site](https://tanzir71.github.io/trigloop/) and serve the production files locally with the following commands.
+
+```sh
+pnpm site:build
+pnpm site:preview
+```
+
+Run `pnpm site:check` and `pnpm site:audit` from a second terminal. The first checks internal links, sitemap coverage and Playwright interactions at four viewport widths. The second checks the homepage against the mobile Lighthouse budgets. Reports and screenshots go to `apps/site/test-results/`. Set `CHECK_SITE_URL` to check another deployment including its trailing slash.
+
+Source lives on `main`. GitHub Pages serves only the contents of `apps/site/dist`, including `.nojekyll`, from the root of `gh-pages`. Deployment uses a direct branch push after local verification. The API, worker and user data remain on your own host.

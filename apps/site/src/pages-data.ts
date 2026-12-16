@@ -1,53 +1,63 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { url, repo } from './site.mjs'
+import { spec } from './catalog'
+
+export const guides = [
+  ['Get started', 'quickstart', 'Quickstart'],
+  ['Get started', 'self-hosting', 'Self-host with Docker'],
+  ['Concepts', 'workflows', 'Workflows and triggers'],
+  ['Concepts', 'runs', 'Runs and retries'],
+  ['Integrations', 'integrations', 'Add an integration'],
+  ['Integrations', 'manifest-spec', 'Integration manifest spec'],
+  ['Agents', 'agent-quickstart', 'Agent quickstart'],
+  ['Agents', 'mcp-server', 'MCP server'],
+  ['Agents', 'cli', 'CLI'],
+  ['Agents', 'api-tokens', 'API tokens'],
+  ['Reference', 'llms-txt', 'llms.txt'],
+].map(([group, slug, title]) => ({
+  group,
+  title,
+  slug,
+  path: slug === 'quickstart' ? 'docs' : 'docs/' + slug,
+  file:
+    slug === 'manifest-spec'
+      ? 'docs/handover/03-integration-manifest.md'
+      : 'apps/site/src/guides/' + slug + '.md',
+}))
+
+const manifestIntro = `An integration is one JSON file. It describes how to authenticate, which triggers and actions exist, and the fields each one needs. Trigloop renders every form from it and runs every request from it.
+
+> Run \`pnpm validate:integrations\` to check every manifest. Validation errors include a JSON path and a reason.
+
+## Top-level fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| \`manifestVersion\` | 1 | Schema version |
+| \`id\` | string | Unique ID matching the directory name |
+| \`name\` | string | Display name in the catalog |
+| \`auth\` | AuthSpec | The credentials and how to apply them |
+| \`triggers\` | TriggerSpec[] | Events that start workflows |
+| \`actions\` | ActionSpec[] | Operations available as workflow steps |
+
+`
+
 export const pages: Record<string, [string, string]> = {
-  docs: [
-    'Trigloop quickstart',
-    `Trigloop is a self-hosted workflow automation project. Start with a trigger, add actions and use the run log to check what happened.
-
-## Try the manifest tools
-
-The public repository is under active development. The [progress log](${repo}/blob/main/PROGRESS.md) tracks which parts of the product are ready.
-
-Install Node.js 22 and pnpm 10, then run these commands.
-
-\`\`\`sh
-git clone ${repo}.git
-cd trigloop
-pnpm install
-pnpm validate:integrations
-pnpm test
-\`\`\`
-
-## Add your first integration
-
-Copy a folder from the [integration directory](${url('integrations/')}). Set the directory name and the manifest ID to the same unique value. Define the authentication fields and the HTTP operations, then validate again. Keep credentials out of the manifest.
-
-Read the [manifest specification](${url('docs/manifest-spec/')}) for field types and template syntax.`,
-  ],
-  'docs/manifest-spec': [
-    'Integration manifest spec',
-    'How a JSON manifest defines authentication, triggers, actions and fields.',
-  ],
-  'docs/self-hosting': [
-    'Self-host Trigloop with Docker',
-    `The application and container are being built. Check the [release log](${repo}/blob/main/PROGRESS.md) before deploying. The Docker command on the homepage describes the planned image. For now, [run the schema tools locally](${url('docs/')}).
-
-## Prepare your server
-
-Use a persistent volume for the SQLite database and uploaded files. Generate a random 32-byte encryption key for each installation. Store it separately from the volume and include it in your secure recovery plan.
-
-## Public access
-
-Put a TLS reverse proxy in front of port 4000. Set PUBLIC_BASE_URL to the HTTPS address clients will use for webhook delivery and OAuth callbacks.
-
-## Backups and upgrades
-
-Keep a consistent SQLite backup, the files directory and the manifests together. Restore into an isolated instance to test backups before upgrading.`,
-  ],
-  agents: [
-    'Let your AI agent run your automations',
-    'The MCP server, CLI and OpenAPI interface share a single API. Review the planned tools and human approval flow below.',
-  ],
+  ...Object.fromEntries(
+    guides.map((g) => [
+      g.path,
+      [
+        g.title,
+        g.slug === 'manifest-spec'
+          ? manifestIntro + spec.slice(spec.indexOf('## Top level'))
+          : readFileSync(resolve(process.cwd(), '../..', g.file), 'utf8').replaceAll(
+              '](/',
+              '](' + url(),
+            ),
+      ],
+    ]),
+  ),
   about: [
     'About Trigloop',
     'Trigloop is an MIT-licensed workflow automation project designed and built by [tanziro.com](https://tanziro.com). Every integration starts with a JSON file. Explore the [source code](' +

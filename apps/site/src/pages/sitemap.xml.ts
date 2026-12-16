@@ -5,6 +5,7 @@ import { readdirSync } from 'node:fs'
 export function GET() {
   const paths = [
     '',
+    'agents',
     'integrations',
     ...Object.keys(pages),
     ...integrations.map((m) => 'integrations/' + m.id),

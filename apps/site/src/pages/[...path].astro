@@ -1,23 +1,126 @@
 ---
-import {marked} from 'marked'
 import Layout from '../Layout.astro'
-import {spec,agentSpec} from '../catalog'
-import {url,repo} from '../site.mjs'
-import {pages} from '../pages-data'
-export function getStaticPaths(){
- return Object.entries(pages).map(([path,[title,copy]])=>({params:{path},props:{title,copy}}))
+import { SearchInput } from '@trigloop/ui'
+import { url, repo } from '../site.mjs'
+import { pages, guides } from '../pages-data'
+import { renderGuide } from '../markdown'
+export function getStaticPaths() {
+  return Object.entries(pages).map(([path, [title, copy]]) => ({
+    params: { path },
+    props: { title, copy },
+  }))
 }
-const {title,copy}=Astro.props
-const path=Astro.params.path
-const text=path==='docs/manifest-spec'?spec.slice(spec.indexOf('\n')):path==='agents'?agentSpec:copy
-const html=await marked.parse(text)
+const { title, copy } = Astro.props
+const path = Astro.params.path
+const index = guides.findIndex((g) => g.path === path)
+const guide = guides[index]
+const prev = guides[index - 1],
+  next = guides[index + 1]
+const { html, headings } = await renderGuide(copy)
+const groups = [...new Set(guides.map((g) => g.group))]
+const description = copy.split('\n')[0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
 ---
-<Layout title={title+' | Trigloop'} description={copy.split('\n')[0]}>
-{path==='agents'&&<div class="ink subhero"><div class="wrap"><h1>{title}</h1><p>{copy}</p></div></div>}
-<div class="docs wrap">
-<aside><strong>Get started</strong><a href={url('docs/')}>Quickstart</a><a href={url('docs/self-hosting/')}>Self-host with Docker</a><strong>Integrations</strong><a href={url('integrations/')}>Directory</a><a href={url('docs/manifest-spec/')}>Manifest spec</a><a href={url('schema/manifest-v1.json')}>JSON Schema</a><strong>Agents</strong><a href={url('agents/')}>MCP tools</a><a href={url('llms.txt')}>llms.txt</a></aside>
-<article class="prose" id="tools"><a href={url('docs/')}>Documentation</a>
-{path!=='agents'?<h1>{title}</h1>:<h2>MCP tools reference</h2>}
-{path==='docs/manifest-spec'&&<p><a href={url('schema/manifest-v1.json')}>Schema v1</a> · <a href={repo+'/edit/main/docs/handover/03-integration-manifest.md'}>Edit on GitHub</a></p>}
-<div set:html={html}/></article>
-</div></Layout>
+
+<Layout title={title + ' | Trigloop'} description={description}>
+  {
+    guide ? (
+      <div class="docs">
+        <aside class="doc-nav">
+          <details open>
+            <summary>Documentation menu</summary>
+            <nav aria-label="Documentation">
+              <SearchInput aria-label="Search docs" placeholder="Search docs" />
+              {groups.map((group) => (
+                <section>
+                  <strong>{group}</strong>
+                  {guides
+                    .filter((g) => g.group === group)
+                    .map((g) => (
+                      <a
+                        href={url(g.path + '/')}
+                        aria-current={g.path === path ? 'page' : undefined}
+                      >
+                        {g.title}
+                      </a>
+                    ))}
+                  {group === 'Integrations' && <a href={url('integrations/')}>Directory</a>}
+                  {group === 'Reference' && (
+                    <a href={url('schema/manifest-v1.json')}>JSON Schema</a>
+                  )}
+                </section>
+              ))}
+              <p hidden role="status">
+                No matching pages
+              </p>
+            </nav>
+          </details>
+        </aside>
+        <article class="prose">
+          <div class="crumbs">
+            <a href={url('docs/')}>Docs</a> / {guide.group} / <strong>{title}</strong>
+          </div>
+          <h1>{title}</h1>
+          <div class="badges">
+            {guide.slug === 'manifest-spec' && (
+              <a href={url('schema/manifest-v1.json')}>Schema v1</a>
+            )}
+            <a href={repo + '/edit/main/' + guide.file}>Edit on GitHub</a>
+          </div>
+          <div class="markdown" set:html={html} />
+          <nav class="pager" aria-label="Related documentation">
+            {prev && <a href={url(prev.path + '/')}>← {prev.title}</a>}
+            {next && (
+              <a rel="next" href={url(next.path + '/')}>
+                {next.title} →
+              </a>
+            )}
+          </nav>
+        </article>
+        <aside class="toc">
+          <nav aria-label="On this page">
+            <strong>On this page</strong>
+            {headings.map((h) => (
+              <a href={'#' + h.id}>{h.text}</a>
+            ))}
+          </nav>
+        </aside>
+      </div>
+    ) : (
+      <article class="prose wrap">
+        <>
+          <h1>{title}</h1>
+          <div set:html={html} />
+        </>
+      </article>
+    )
+  }
+</Layout>
+<script>
+  const docs = document.querySelector<HTMLDetailsElement>('.doc-nav details')
+  if (docs) {
+    const small = matchMedia('(max-width: 767px)')
+    const resize = () => (docs.open = !small.matches)
+    resize()
+    small.addEventListener('change', resize)
+    const input = docs.querySelector<HTMLInputElement>('input[type=search]')!
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        docs.open = true
+        input.focus()
+      }
+    })
+    input.addEventListener('input', () => {
+      const term = input.value.trim().toLowerCase()
+      let count = 0
+      for (const group of docs.querySelectorAll('section')) {
+        for (const link of group.querySelectorAll('a')) {
+          link.hidden = !link.textContent?.toLowerCase().includes(term)
+          if (!link.hidden) count++
+        }
+        group.hidden = !group.querySelector('a:not([hidden])')
+      }
+      docs.querySelector('p')!.hidden = count > 0
+    })
+  }
+</script>

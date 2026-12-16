@@ -23,7 +23,10 @@
     "start": "node scripts/start.mjs",
     "mcp": "tsx packages/mcp/src/bin.ts",
     "trigloop": "tsx apps/cli/src/index.ts",
-    "generate:client": "tsx scripts/generate-client.ts && prettier --write packages/client/src/endpoints.ts packages/client/src/openapi.d.ts"
+    "generate:client": "tsx scripts/generate-client.ts && prettier --write packages/client/src/endpoints.ts packages/client/src/openapi.d.ts",
+    "site:preview": "pnpm --filter @trigloop/site exec astro preview --port 4322",
+    "site:check": "tsx scripts/check-links.ts && tsx scripts/check-site.ts",
+    "site:audit": "node scripts/audit-site.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -54,6 +57,8 @@
     "@trigloop/client": "workspace:*",
     "@trigloop/mcp": "workspace:*",
     "esbuild": "^0.27.0",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "lighthouse": "^12.8.2",
+    "prettier-plugin-astro": "^0.14.1"
   }
 }

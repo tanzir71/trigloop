@@ -1,0 +1,227 @@
+.docs {
+  margin: auto;
+  display: grid;
+  max-width: 1440px;
+  grid-template-columns: 280px minmax(0, 1fr) 240px;
+  gap: 64px;
+  background: white;
+}
+body:has(.docs) {
+  background: white;
+}
+.doc-nav {
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+  padding: 40px 20px 40px 40px;
+}
+.doc-nav summary {
+  display: none;
+}
+.doc-nav nav,
+.toc nav {
+  display: grid;
+  gap: 20px;
+  font-size: 14px;
+}
+.doc-nav input {
+  width: 100%;
+  background: white;
+}
+.doc-nav strong,
+.toc strong {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 6px 0;
+}
+.doc-nav a:not([hidden]),
+.toc a {
+  display: block;
+  padding: 8px 10px;
+  color: var(--text);
+  border-radius: 6px;
+}
+.doc-nav a[aria-current],
+.doc-nav a:hover,
+.toc a:hover {
+  background: var(--highlight);
+  color: var(--link);
+  text-decoration: none;
+}
+.doc-nav [hidden] {
+  display: none;
+}
+.toc nav {
+  gap: 6px;
+  position: sticky;
+  top: 32px;
+  padding: 12px 22px 44px 0;
+  margin-top: 32px;
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+}
+.toc a {
+  padding: 3px 0;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.docs .prose {
+  padding-top: 44px;
+}
+.crumbs {
+  font: 500 13px/20px var(--font-sans);
+  color: var(--text-muted);
+  word-spacing: 4px;
+}
+.crumbs a {
+  color: inherit;
+}
+.crumbs strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.docs h1 {
+  font-size: 36px;
+  line-height: 44px;
+  margin: 24px 0;
+}
+.badges,
+.pager {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.badges {
+  margin: 0 0 24px;
+}
+.badges a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font: 500 13px/18px var(--font-sans);
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--surface-2);
+}
+.badges a::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.badges a:first-child:not(:only-child) {
+  background: var(--highlight);
+  color: var(--link);
+}
+.markdown > p:first-child {
+  font-size: 20px;
+  line-height: 32px;
+  color: var(--text-muted);
+}
+.markdown h2 {
+  font-size: 24px;
+  line-height: 30px;
+  margin: 28px 0 20px;
+  scroll-margin-top: 24px;
+}
+.markdown h3 {
+  font-size: 19px;
+  margin: 24px 0 12px;
+}
+.markdown blockquote {
+  background: var(--highlight);
+  border-radius: 10px;
+  padding: 16px 20px;
+  font-size: 15px;
+  line-height: 24px;
+  margin: 24px 0;
+}
+.markdown blockquote p {
+  margin: 0;
+}
+.markdown table {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.markdown th,
+.markdown td {
+  padding: 12px 16px;
+  min-width: 160px;
+}
+.markdown tr:last-child td {
+  border-bottom: 0;
+}
+.markdown th {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.markdown tr > :last-child {
+  width: 100%;
+  min-width: 210px;
+}
+.markdown tr > :first-child code {
+  white-space: nowrap;
+}
+.markdown blockquote code {
+  color: var(--color-accent-hover);
+}
+.markdown pre code {
+  white-space: pre;
+}
+.pager {
+  margin-top: 44px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  font-size: 15px;
+}
+.pager a[rel='next'] {
+  margin-left: auto;
+}
+@media (max-width: 1279px) {
+  .docs {
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 40px;
+    padding-right: 40px;
+  }
+  .toc {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .docs {
+    display: block;
+    padding: 0;
+  }
+  .docs .prose {
+    padding: 28px 20px 64px;
+  }
+  .doc-nav {
+    padding: 16px 20px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .doc-nav nav {
+    padding: 18px 0;
+  }
+  .doc-nav summary {
+    display: list-item;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .markdown > p:first-child {
+    font-size: 17px;
+    line-height: 27px;
+  }
+  .docs h1 {
+    font-size: 32px;
+    line-height: 38px;
+  }
+}

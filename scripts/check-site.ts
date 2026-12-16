@@ -1,6 +1,7 @@
 import { chromium, expect } from '@playwright/test'
+import { tools } from '@trigloop/mcp/tools'
 import { mkdirSync } from 'node:fs'
-const base = process.env.CHECK_SITE_URL ?? 'http://localhost:4321/trigloop/'
+const base = process.env.CHECK_SITE_URL ?? 'http://localhost:4322/trigloop/'
 const out = 'apps/site/test-results'
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
@@ -36,10 +37,14 @@ try {
         e.className,
         Math.round(e.getBoundingClientRect().height),
       ]),
-      js: performance
-        .getEntriesByType('resource')
-        .filter((e) => e.name.endsWith('.js'))
-        .reduce((a, b) => a + (b as PerformanceResourceTiming).decodedBodySize, 0),
+      js:
+        performance
+          .getEntriesByType('resource')
+          .filter((e) => e.name.endsWith('.js'))
+          .reduce((a, b) => a + (b as PerformanceResourceTiming).decodedBodySize, 0) +
+        [...document.scripts]
+          .filter((s) => !s.src && s.type !== 'application/ld+json')
+          .reduce((n, s) => n + new TextEncoder().encode(s.textContent ?? '').length, 0),
       clipped: [...document.querySelectorAll('p,h1,h2,h3,button,.tl-btn')]
         .filter((e) => e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0)
         .map((e) => e.textContent),
@@ -47,6 +52,11 @@ try {
     console.log(width, info)
     expect(failures).toEqual([])
     expect(info.images).toEqual([])
+    await expect(page.locator('footer a[href="https://tanziro.com"]')).toHaveCount(1)
+    for (const section of ['features', 'pricing']) {
+      await expect(page.locator('.links a[href$="#' + section + '"]')).toHaveCount(1)
+      await expect(page.locator('#' + section)).toHaveCount(1)
+    }
     expect(info.fonts.length).toBeGreaterThanOrEqual(2)
     expect(info.js).toBeLessThan(50000)
     expect(info.w).toBe(width)
@@ -92,6 +102,54 @@ try {
       await page.getByLabel('Navigation menu').click()
       await expect(page.locator('.mobile-menu a').first()).toBeVisible()
     }
+    for (const slug of [
+      'agents',
+      'docs/manifest-spec',
+      'integrations',
+      'integrations/mockcrm',
+      'compare/n8n-alternative',
+    ]) {
+      await page.goto(new URL(slug + '/', base).href, { waitUntil: 'load' })
+      await page.evaluate(() => document.fonts.ready)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        slug + ' at ' + width,
+      ).toBe(width)
+      await expect(page.locator('h1')).toHaveCount(1)
+      if (width === 1440 || width === 375)
+        await page.screenshot({ path: out + '/' + slug.replace('/', '-') + '-' + width + '.png' })
+      if (slug === 'agents') {
+        await expect(page.locator('#tools tbody tr')).toHaveCount(tools.length)
+        await page.getByText('Copy command', { exact: true }).click()
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+          'claude mcp add',
+        )
+      }
+      if (slug === 'docs/manifest-spec') {
+        if (width < 768) await page.locator('.doc-nav summary').click()
+        await page.getByPlaceholder('Search docs').fill('CLI')
+        await expect(page.locator('.doc-nav a:visible')).toHaveText(['CLI'])
+        await expect(page.locator('pre.shiki').first()).toBeVisible()
+        await expect(page.getByText('Schema v1', { exact: true })).toHaveAttribute(
+          'href',
+          /manifest-v1.json$/,
+        )
+      }
+      if (slug === 'integrations') {
+        const cards = page.locator('a[data-kind]:visible')
+        const count = await cards.count()
+        expect(count).toBeGreaterThanOrEqual(8)
+        await page.getByPlaceholder('Search integrations').fill('no match abc')
+        await expect(cards).toHaveCount(0)
+        await expect(page.locator('#no-match')).toBeVisible()
+        await page.getByPlaceholder('Search integrations').fill('')
+        await page.locator('[data-category="core"]').click()
+        await expect(cards).toHaveCount(6)
+        await page.locator('[data-category="all"]').click()
+        await expect(cards).toHaveCount(count)
+      }
+    }
+    expect(failures).toEqual([])
     await page.close()
   }
   const plain = await browser.newPage({ javaScriptEnabled: false })

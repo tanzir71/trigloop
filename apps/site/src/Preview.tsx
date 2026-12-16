@@ -1,4 +1,4 @@
-import { Button, Logo, StepCard, Stepper, StatusPill } from '@trigloop/ui'
+import { Button, Drawer, Logo, StepCard, Stepper, StatusPill } from '@trigloop/ui'
 import { SchemaForm } from '@trigloop/schema-form'
 import { IntegrationManifestSchema } from '@trigloop/schema'
 import mock from '../../../integrations/mockcrm/manifest.json'
@@ -15,7 +15,7 @@ const fields = IntegrationManifestSchema.parse(mock).actions[0].inputs.map((f) =
     : f,
 )
 const values = {
-  name: '{{steps.s3.value}}',
+  name: '{{steps.s3.output.value}}',
   email: '{{trigger.body.email}}',
   ownerId: 'Sam Rivera',
   tags: [{ tag: 'signup' }, { tag: 'trial' }],
@@ -74,15 +74,20 @@ export function Preview() {
             </span>
           </Stepper>
         </div>
-        <div className="preview-drawer">
-          <div className="drawer-head">
-            <span className="tile link">
-              <Art name="link-field" size={18} />
-            </span>
-            <div>
-              Create contact<small>CRM · Action</small>
+        <Drawer
+          inline
+          className="preview-drawer"
+          title={
+            <div className="drawer-head">
+              <span className="tile link">
+                <Art name="link-field" size={18} />
+              </span>
+              <div>
+                Create contact<small>CRM · Action</small>
+              </div>
             </div>
-          </div>
+          }
+        >
           <div className="preview-tabs">
             Setup <span>Configure</span> Test
           </div>
@@ -106,7 +111,7 @@ export function Preview() {
             </Button>
             <Button size="lg">Save</Button>
           </div>
-        </div>
+        </Drawer>
       </div>
     </div>
   )

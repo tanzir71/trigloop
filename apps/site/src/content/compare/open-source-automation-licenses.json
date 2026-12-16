@@ -1,46 +1,70 @@
 {
   "slug": "open-source-automation-licenses",
-  "competitor": "n8n",
+  "competitor": "another platform",
   "source": "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
   "title": "Open-source automation licences | Trigloop",
   "metaDescription": "Compare the core licences and enterprise terms before you choose software for a commercial product.",
   "h1": "Open-source automation licences",
   "intro": "Compare the core licences and enterprise terms before you choose software for a commercial product.",
   "rows": [
-    ["Licence", "MIT", "Sustainable Use License"],
-    ["Host or embed it for customers", "Allowed under MIT", "Commercial restrictions apply"],
-    ["How integrations are built", "JSON manifests", "TypeScript nodes"],
-    ["Expressions in fields", "Data paths and fixed helpers", "JavaScript expressions"],
-    ["AI agent control", "MCP server, CLI and OpenAPI", "MCP support and automation nodes"],
     [
-      "Workflow version control",
-      "JSON files in Git",
-      "Built-in Git environments on eligible plans"
+      "Core licence",
+      "MIT",
+      "Sustainable Use License",
+      "MIT for the community core",
+      "AGPL-3.0 for Community Edition"
     ],
-    ["Default database", "SQLite", "SQLite or PostgreSQL"]
+    [
+      "Enterprise code",
+      "No separate edition",
+      "Separate licence for enterprise files",
+      "Excluded directories have separate terms",
+      "Files marked .ee. have commercial terms"
+    ],
+    [
+      "Internal automation",
+      "Permitted",
+      "Internal business use permitted",
+      "Permitted under MIT for the core",
+      "Permitted under AGPL-3.0 for the core"
+    ],
+    [
+      "Customer-facing service",
+      "Retain the MIT notices in copies",
+      "Review commercial terms for hosting or resale",
+      "Check whether you need enterprise components",
+      "Review source obligations for network users of modified versions"
+    ],
+    [
+      "Sharing code",
+      "Include the copyright and licence notice",
+      "Distribution and commercial use are restricted",
+      "Retain MIT notices and check third-party terms",
+      "Review corresponding source and licence obligations"
+    ]
   ],
   "whenTheyFit": [
-    "You need a mature catalogue of ready-made integrations.",
-    "Your workflows need branching and loops on a visual canvas.",
-    "Your team uses automation internally and the Sustainable Use License fits."
+    "Choose n8n if internal use fits its licence and you need its existing workflow nodes.",
+    "Consider Activepieces if the community core covers your integrations and you prefer its builder.",
+    "Consider Automatisch if you want network users to benefit from the AGPL’s source provisions."
   ],
   "switching": [
-    "Keep the existing trigger active while testing Trigloop with sample events.",
-    "Rebuild the workflow one step at a time and compare the outputs.",
-    "Disable the old trigger, switch the event source and check the new run log."
+    "Inventory the components and editions in use. Identify who accesses the service and what they can do.",
+    "Read the licence files for the exact version you plan to deploy. Check third-party dependencies separately.",
+    "Review your planned distribution, hosting and modifications with a qualified adviser before launch."
   ],
   "faqs": [
     {
-      "question": "Is Trigloop a drop-in replacement?",
-      "answer": "No. Start with a single trigger and a short sequence of actions. Check each required integration before you move."
+      "question": "Does a public repository guarantee open-source rights?",
+      "answer": "No. Read the licence for the version and files you plan to use. Some projects publish source code with restrictions on commercial use."
     },
     {
-      "question": "Can I import n8n workflows?",
-      "answer": "There is no automatic importer. Recreate each operation using the manifest reference and test it with sample data."
+      "question": "Does every file in a repository have the same licence?",
+      "answer": "Some repositories contain community and enterprise files under different terms. Check the project’s root licence and any directory-specific notices."
     },
     {
-      "question": "Why MIT?",
-      "answer": "You can use and adapt Trigloop for commercial projects while retaining the copyright and licence notices."
+      "question": "What does Trigloop require?",
+      "answer": "Trigloop uses MIT. Keep the copyright and permission notice with copies or substantial portions of the software. Third-party components keep their own terms."
     }
   ],
   "lastReviewed": "2026-12-16"

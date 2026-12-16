@@ -140,6 +140,14 @@ h2 {
   padding: 10px 12px 8px 20px;
   gap: 12px;
 }
+.install code a,
+.slice > small a,
+.copyright a,
+.prose p a,
+.prose li a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .install code,
 .agent-card code {
   font: 400 14px/24px var(--font-mono);

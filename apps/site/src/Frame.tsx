@@ -35,10 +35,12 @@ const columns = [
     ['Documentation', 'docs/'],
     ['Manifest spec', 'docs/manifest-spec/'],
     ['Self-hosting guide', 'docs/self-hosting/'],
+    ['Agent tools', 'agents/'],
     links[5],
   ],
   [
     'Compare',
+    ['Workflow files in Git', 'compare/n8n-git-without-business-plan/'],
     ...['Zapier', 'Make', 'n8n', 'IFTTT', 'Automatisch'].map((n) => [
       n + ' alternative',
       'compare/' + n.toLowerCase() + '-alternative/',

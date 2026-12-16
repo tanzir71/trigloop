@@ -1,44 +1,112 @@
 ---
+import sans from '@trigloop/ui/fonts/geist.woff2?url'
+import mono from '@trigloop/ui/fonts/geist-mono.woff2?url'
 import { Nav, Footer } from './Frame'
-import { absolute,url,SITE_URL,repo } from './site.mjs'
+import { absolute, url, SITE_URL, repo } from './site.mjs'
 import { faq } from './content/home.json'
 import '@trigloop/ui/tokens.css'
 import './site.css'
 import './preview.css'
 import './pages.css'
-interface Props { title:string; description:string; home?:boolean }
-const {title,description,home}=Astro.props
-const canonical=new URL(Astro.url.pathname,SITE_URL).href
-const data=[
- {'@context':'https://schema.org','@type':'Organization',name:'Trigloop',url:SITE_URL,logo:absolute('art/mark.svg'),sameAs:[repo]},
- {'@context':'https://schema.org','@type':'SoftwareApplication',name:'Trigloop',description,url:SITE_URL,applicationCategory:'BusinessApplication',operatingSystem:'Linux, macOS, Windows (Docker)',license:'https://opensource.org/licenses/MIT',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}},
- {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))}
+import './docs.css'
+interface Props {
+  title: string
+  description: string
+  home?: boolean
+}
+const { title, description, home } = Astro.props
+const canonical = new URL(Astro.url.pathname, SITE_URL).href
+const data = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Trigloop',
+    url: SITE_URL,
+    logo: absolute('art/mark.svg'),
+    sameAs: [repo],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Trigloop',
+    description,
+    url: SITE_URL,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Linux, macOS, Windows (Docker)',
+    license: 'https://opensource.org/licenses/MIT',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
 ]
 ---
-<!DOCTYPE html><html lang="en" data-theme="light"><head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>{title}</title><meta name="description" content={description}/>
-<link rel="icon" href={url('art/mark.svg')} type="image/svg+xml"/>
-<link rel="canonical" href={canonical}/>
-<meta name="theme-color" content="#09090B"/>
-<meta property="og:title" content={home?'Trigloop: the open-source Zapier alternative you extend with one JSON file':title}/>
-<meta property="og:description" content={home?'MIT-licensed, self-hosted, agent-native workflow automation.':description}/>
-<meta property="og:type" content="website"/><meta property="og:url" content={canonical}/>
-<meta property="og:image" content={absolute('og/home.png')}/><meta name="twitter:card" content="summary_large_image"/>
-{home && data.map(item=><script type="application/ld+json" set:html={JSON.stringify(item)} />)}
-</head>
-<body><Nav/><main><slot/></main><Footer/>
-<script>
-document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button=>{
- const original=button.textContent
- button.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(button.dataset.copy!);button.textContent='Copied!'}
-  catch{button.textContent='Select text to copy'}
-  window.setTimeout(()=>button.textContent=original,2000)
- })
-})
-const menu=document.querySelector<HTMLDetailsElement>('.mobile-menu')
-document.addEventListener('click',event=>{if(menu&&(!menu.contains(event.target as Node)||(event.target as Element).closest('a')))menu.open=false})
-document.addEventListener('keydown',e=>{if(menu?.open&&e.key==='Escape'){menu.open=false;menu.querySelector('summary')?.focus()}})
-</script>
-</body></html>
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" as="font" type="font/woff2" href={sans} crossorigin="anonymous" />
+    <link rel="preload" as="font" type="font/woff2" href={mono} crossorigin="anonymous" />
+    <title>{title}</title><meta name="description" content={description} />
+    <link rel="icon" href={url('art/mark.svg')} type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#09090B" />
+    <meta
+      property="og:title"
+      content={home
+        ? 'Trigloop: the open-source Zapier alternative you extend with one JSON file'
+        : title}
+    />
+    <meta
+      property="og:description"
+      content={home ? 'MIT-licensed, self-hosted, agent-native workflow automation.' : description}
+    />
+    <meta property="og:type" content="website" /><meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute('og/home.png')} /><meta
+      name="twitter:card"
+      content="summary_large_image"
+    />
+    {
+      home &&
+        data.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)
+    }
+  </head>
+  <body
+    ><Nav /><main><slot /></main><Footer />
+    <script>
+      document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+        const original = button.textContent
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(button.dataset.copy!)
+            button.textContent = 'Copied!'
+          } catch {
+            button.textContent = 'Select text to copy'
+          }
+          window.setTimeout(() => (button.textContent = original), 2000)
+        })
+      })
+      const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu')
+      document.addEventListener('click', (event) => {
+        if (
+          menu &&
+          (!menu.contains(event.target as Node) || (event.target as Element).closest('a'))
+        )
+          menu.open = false
+      })
+      document.addEventListener('keydown', (e) => {
+        if (menu?.open && e.key === 'Escape') {
+          menu.open = false
+          menu.querySelector('summary')?.focus()
+        }
+      })
+    </script>
+  </body>
+</html>

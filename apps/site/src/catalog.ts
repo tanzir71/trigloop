@@ -7,9 +7,4 @@ export const integrations = IntegrationRegistry.loadFromDir(
   false,
 ).list()
 export const spec = readFileSync(resolve(root, 'docs/handover/03-integration-manifest.md'), 'utf8')
-export const agentSpec = readFileSync(
-  resolve(root, 'docs/handover/05-data-model-and-api.md'),
-  'utf8',
-)
-  .split('### MCP server')[1]
-  .split('### CLI')[0]
+export { tools } from '@trigloop/mcp/tools'

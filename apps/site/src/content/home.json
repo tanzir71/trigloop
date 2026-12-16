@@ -86,7 +86,7 @@
     "API key, bearer, basic and OAuth2 auth",
     "Dynamic dropdowns and dependent fields",
     "Validated at startup, with clear errors",
-    "Write it by hand or have an LLM draft it; validate it in CI",
+    "Write it by hand or have an LLM draft it and validate it locally",
     "Templates are data paths, never evaluated code"
   ],
   "comparison": [

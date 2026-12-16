@@ -4,7 +4,7 @@ import { Preview } from './Preview'
 import { url, absolute } from './site.mjs'
 import { steps, features, checks, faq, comparison, licences } from './content/home.json'
 
-const command = 'docker run -p 4000:4000 trigloop/trigloop'
+const command = 'docker compose up --build -d'
 const prompt =
   'Set up Trigloop for me. Read ' +
   absolute('llms.txt') +
@@ -44,7 +44,9 @@ function Hero() {
         </div>
         <div className="install">
           <Art name="terminal" />
-          <code>{command}</code>
+          <code>
+            <a href={url('docs/self-hosting/')}>From the repo</a> $ {command}
+          </code>
           <Button variant="ghost" size="sm" aria-live="polite" data-copy={command}>
             Copy
           </Button>
@@ -70,7 +72,7 @@ function Hero() {
           {[
             'MIT licensed, no paid enterprise edition',
             'One container, SQLite by default',
-            'Your data never leaves your server',
+            'Run history stays on your server',
           ].map((p) => (
             <span key={p}>
               <Art name="tick" />
@@ -131,7 +133,9 @@ export function Comparison({ rows, label }: { rows: string[][]; label: string })
               {cells.map((c, i) => (
                 <td key={i}>
                   <div>
-                    {(i === 0 || cells.length === 2) && <Art name={i === 0 ? 'yes' : 'no'} />}
+                    {(i === 0 || (label === 'Hosted tools' && cells.length === 2)) && (
+                      <Art name={i === 0 ? 'yes' : 'no'} />
+                    )}
                     {c}
                   </div>
                 </td>
@@ -140,6 +144,17 @@ export function Comparison({ rows, label }: { rows: string[][]; label: string })
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+export function Questions({ items }: { items: typeof faq }) {
+  return (
+    <div className="questions">
+      {items.map((f) => (
+        <Accordion key={f.question} open question={f.question} icon={<Art name="down" size={20} />}>
+          {f.answer}
+        </Accordion>
+      ))}
     </div>
   )
 }
@@ -243,18 +258,7 @@ export function Home({ code }: { code: string }) {
       </section>
       <section className="wrap slice" id="faq">
         <Heading eyebrow="FAQ" title="Frequently asked questions" />
-        <div className="questions">
-          {faq.map((f) => (
-            <Accordion
-              key={f.question}
-              open
-              question={f.question}
-              icon={<Art name="down" size={20} />}
-            >
-              {f.answer}
-            </Accordion>
-          ))}
-        </div>
+        <Questions items={faq} />
       </section>
       <Cta />
     </>

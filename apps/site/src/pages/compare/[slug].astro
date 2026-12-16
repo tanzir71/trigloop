@@ -1,24 +1,110 @@
 ---
+import { getCollection } from 'astro:content'
 import Layout from '../../Layout.astro'
-import {Heading,Cards,Comparison} from '../../Home'
-import {Cta} from '../../Frame'
-import {Accordion,ButtonLink} from '@trigloop/ui'
-import {licences} from '../../content/home.json'
-import {url} from '../../site.mjs'
-export function getStaticPaths(){
- const docs=import.meta.glob('../../content/compare/*.json',{eager:true,import:'default'})
- return Object.values(docs).map(entry=>({params:{slug:entry.slug},props:{entry}}))
+import { Heading, Cards, Comparison, Questions } from '../../Home'
+import { Cta, Art } from '../../Frame'
+import { ButtonLink } from '@trigloop/ui'
+import { repo, url } from '../../site.mjs'
+export async function getStaticPaths() {
+  const docs = await getCollection('compare')
+  return docs.map(({ data }) => ({ params: { slug: data.slug }, props: { entry: data } }))
 }
-const {entry:e}=Astro.props
-const legal=e.slug==='open-source-automation-licenses'
+const { entry: e } = Astro.props
+const legal = e.slug === 'open-source-automation-licenses'
+const git = e.slug === 'n8n-git-without-business-plan'
+const date = new Date(e.lastReviewed).toLocaleDateString('en-US', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+})
+const header = legal
+  ? ['', 'Trigloop', 'n8n', 'Activepieces', 'Automatisch']
+  : ['', 'Trigloop', e.competitor]
+const fitTitles = legal
+  ? ['n8n', 'Activepieces', 'Automatisch']
+  : ['Existing integrations', 'How you build', 'Your team']
+const switchTitles = legal
+  ? ['1. Identify your use', '2. Check the source', '3. Review your obligations']
+  : ['1. Run both side by side', '2. Rebuild with your agent', '3. Switch the trigger']
 ---
+
 <Layout title={e.title} description={e.metaDescription}>
-<section class="ink subhero"><div class="wrap"><small>Compare / {e.slug.replaceAll('-',' ')}</small><h1>{e.h1}</h1><p>{e.intro}</p>
-<div class="actions"><ButtonLink size="lg" href={url('docs/self-hosting/')}>Deploy Trigloop</ButtonLink><ButtonLink variant="onDark" size="lg" href="#comparison">Jump to the comparison</ButtonLink></div>
-<small>Last reviewed December 2026</small></div></section>
-<section class="wrap slice" id="comparison"><Heading eyebrow="At a glance" title={legal?'Automation licences':'Trigloop vs '+e.competitor}/><Comparison label="Comparison" rows={legal?licences:[['','Trigloop',e.competitor],...e.rows]}/>
-<small>{legal?<><a href={e.source}>n8n licence</a> · <a href="https://github.com/activepieces/activepieces/blob/main/LICENSE">Activepieces licence</a> · <a href="https://github.com/automatisch/automatisch/blob/main/LICENSE">Automatisch licence</a></>:<a href={e.source}>{e.competitor} reference</a>} · Licence summaries are not legal advice.</small></section>
-<div class="white"><section class="wrap slice"><Heading eyebrow="Choosing a platform" title={'When '+e.competitor+' is the better choice'}/><Cards items={e.whenTheyFit.map((body,i)=>({title:['Fit for your workflow','How you build','Team preferences'][i],body}))} icons={['link','list','shield']}/></section></div>
-<section class="wrap slice"><Heading eyebrow="Switching over" title="Move over one workflow at a time"/><Cards items={e.switching.map((body,i)=>({title:['1. Run both side by side','2. Rebuild with your agent','3. Switch the trigger'][i],body}))} icons={['server','braces','refresh']}/></section>
-<section class="wrap slice"><Heading eyebrow="FAQ" title="Questions about switching"/><div class="questions">{e.faqs.map(f=><Accordion open question={f.question} icon="⌄">{f.answer}</Accordion>)}</div></section><Cta/>
+  <section class="ink subhero">
+    <div class="wrap">
+      <small
+        >Compare / {e.slug.endsWith('-alternative') ? e.competitor + ' alternative' : e.h1}</small
+      ><h1>{e.h1}</h1><p>{e.intro}</p>
+      <div class="actions">
+        <ButtonLink size="lg" href={url('docs/self-hosting/')}
+          >Deploy Trigloop <Art name="arrow-light" /></ButtonLink
+        ><ButtonLink variant="onDark" size="lg" href="#comparison"
+          >Jump to the comparison</ButtonLink>
+      </div>
+      <div class="chip"><Art name="bullet" size={6} />Last reviewed {date}</div>
+    </div>
+  </section>
+  <section class="wrap slice" id="comparison">
+    <Heading
+      eyebrow="At a glance"
+      title={legal
+        ? 'Automation licences'
+        : git
+          ? 'Version control for workflows'
+          : 'Trigloop vs ' + e.competitor}
+    /><Comparison label="Comparison" rows={[header, ...e.rows]} />
+    <small
+      >{
+        legal ? (
+          <>
+            <a href={repo + '/blob/main/LICENSE'}>Trigloop licence</a> ·{' '}
+            <a href={e.source}>n8n licence</a> ·{' '}
+            <a href="https://github.com/activepieces/activepieces/blob/main/LICENSE">
+              Activepieces licence
+            </a>{' '}
+            · <a href="https://github.com/automatisch/automatisch#license">Automatisch licences</a>{' '}
+            · This overview does not provide legal advice.
+          </>
+        ) : git ? (
+          <>
+            <a href={e.source}>n8n environments</a> ·{' '}
+            <a href="https://docs.n8n.io/workflows/export-import/">n8n JSON exports</a> ·{' '}
+            <a href={url('docs/cli/')}>Trigloop CLI</a>
+          </>
+        ) : (
+          <a href={e.source}>{e.competitor} reference</a>
+        )
+      }</small>
+  </section>
+  <div class="white">
+    <section class="wrap slice">
+      <Heading
+        eyebrow="Choosing a platform"
+        title={legal
+          ? 'When another licence fits better'
+          : 'When ' + e.competitor + ' is the better choice'}
+      /><Cards
+        items={e.whenTheyFit.map((body, i) => ({ title: fitTitles[i], body }))}
+        icons={['link', 'list', 'shield']}
+      />
+    </section>
+  </div>
+  <section class="wrap slice">
+    <Heading
+      eyebrow={legal ? 'Before deploying' : 'Switching over'}
+      title={legal ? 'Check the terms for your use case' : 'Move over one workflow at a time'}
+    /><Cards
+      items={e.switching.map((body, i) => ({ title: switchTitles[i], body }))}
+      icons={['server', 'braces', 'refresh']}
+    />
+  </section>
+  <section class="wrap slice">
+    <Heading
+      eyebrow="FAQ"
+      title={legal
+        ? 'Questions about licensing'
+        : git
+          ? 'Questions about Git'
+          : 'Questions about switching'}
+    /><Questions items={e.faqs} />
+  </section><Cta />
 </Layout>

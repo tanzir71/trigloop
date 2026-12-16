@@ -99,3 +99,12 @@ Log one entry for each judgment call the handover spec doesn't settle, and for e
 - Bind enable decisions to the reviewed workflow version. A request expires after 24 hours, cannot be reused and cannot be approved with a revoked token. Keep destructive actions behind approval even if ordinary activation is allowed. Only the browser sees the review payload.
 - Install new IDs only. The registry is instance-wide as specified. Workers check the directory timestamp before executing jobs. Approvers must review new endpoints and credential bindings before installation.
 - Use the workspace MCP and CLI builds for setup. Publishing packages to an external package registry is outside this deployment.
+
+## #14: Generated site and local release checks (2026-12-16, M11)
+
+- Publish the static output directly to gh-pages as recorded in #4. The product runs on the owner's own server. No user credentials or product database are part of this site.
+- Use the source checkout's Docker Compose and pnpm commands because neither a public container image nor an npm release was published. Clarify that local run history remains on the host and that HTTP actions can send data to connected services.
+- Export the platform tool metadata separately from the MCP server. The agent reference and both plain-text guides import this table at build time. Account-specific tools are discovered on the user's instance.
+- Extend Drawer with an optional inline display mode for the server-rendered product preview. The default modal still uses the same focus trap. Reuse the read-only form and the shipped manifest.
+- Validate comparison records through the Astro content collection schema. Render maintained Markdown and the frozen manifest reference into static pages. Check for links, headings, FAQ parity, layout, keyboard navigation and mobile Lighthouse budgets locally. Use local font preloads to avoid shifting text.
+- Reviewed the project licence files and n8n documentation on exports and Git environments on 2026-12-16. Link the source material from the relevant comparisons.

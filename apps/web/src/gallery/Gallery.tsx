@@ -193,6 +193,9 @@ export default function Gallery() {
         </UI.Inline>
       </UI.Section>
       <UI.Section title="Site">
+        <UI.Drawer inline title="Inline drawer">
+          Read-only configuration
+        </UI.Drawer>
         <UI.FeatureCard title="Feature" icon={<Info />}>
           Description
         </UI.FeatureCard>
